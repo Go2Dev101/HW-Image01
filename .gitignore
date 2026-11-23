@@ -3,3 +3,7 @@
 *.log
 node_modules/
 __pycache__/
+.venv/
+.ipynb_checkpoints/
+results/failures/
+results/stages/
