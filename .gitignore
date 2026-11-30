@@ -1,7 +1,6 @@
 .DS_Store
 .env
 *.log
-node_modules/
 __pycache__/
 .venv/
 .ipynb_checkpoints/

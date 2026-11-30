@@ -1,6 +1,6 @@
-"""บันทึกภาพเดียวกันหลังแต่ละขั้นของ pipeline (โพสเตอร์ช่อง 3 "STEP-BY-STEP IMAGES")
+"""บันทึกภาพเดียวกันหลังแต่ละขั้น (โพสเตอร์ช่อง 3 "STEP-BY-STEP IMAGES")
 
-    python -m src.stages IMG_0001.jpg
+    python -m src.stages IMG_0001.jpg            # ทั้งสองวิธี
 """
 import sys
 
@@ -13,14 +13,14 @@ from .evaluate import RESULTS
 def main():
     name = sys.argv[1]
     img = data.load_image(name)
-    res = pipeline.run(img, keep_stages=True)
-    out = RESULTS / "stages"
-    out.mkdir(parents=True, exist_ok=True)
-    cv2.imwrite(str(out / "0_input.png"), img)
-    for k, v in res.stages.items():
-        cv2.imwrite(str(out / f"{k}.png"), v)
-    cv2.imwrite(str(out / "9_output.png"), pipeline.draw(img, res, data.load_points(name)))
-    print(f"saved {len(res.stages) + 2} images to results/stages/")
+    for m in pipeline.METHODS:
+        res = pipeline.run(img, m, keep_stages=True)
+        out = RESULTS / "stages" / m
+        out.mkdir(parents=True, exist_ok=True)
+        cv2.imwrite(str(out / "input.png"), img)
+        for k, v in res.stages.items():
+            cv2.imwrite(str(out / f"{k}.png"), v)
+        print(f"{m}: {'ok' if res.ok else 'FAIL ' + res.error} -> results/stages/{m}/")
 
 
 if __name__ == "__main__":

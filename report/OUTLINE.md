@@ -4,9 +4,9 @@
 |---|---|---|---|---|
 | 1 | ปัญหาและเหตุผล | 0.5 | input / output / ใครใช้ | — |
 | 2 | ชุดข้อมูล | 1 | ถ่ายอย่างไร กี่ภาพ แสง วิธีทำ ground truth | `data/ground_truth.csv` |
-| 3 | วิธีการ | 1.5 | แผนภาพ pipeline + เหตุผลทุกขั้น | `results/stages/`, คอมเมนต์ใน `src/pipeline.py` |
-| 4 | ผลการทดลอง | 1.5 | ตาราง metric (test) + baseline + การศึกษาพารามิเตอร์ | `results/test_metrics.json`, `results/sweep_*` |
-| 5 | กรณีที่ล้มเหลว | 1 | ≥ 3 กรณี + ภาพ + พังที่ขั้นไหน เพราะอะไร + ทางแก้ | `results/failures/test/` |
+| 3 | วิธีการ | 1.5 | แผนภาพ pipeline + เหตุผลทุกขั้น | `results/stages/{markers,hough}/`, คอมเมนต์ใน `src/pipeline.py` |
+| 4 | ผลการทดลอง | 1.5 | ตาราง M เทียบ H บน test แยกตามสภาพ + การศึกษาพารามิเตอร์ | `results/test_comparison.csv`, `results/test_*_metrics.json` (by_condition), `results/sweep_*` |
+| 5 | กรณีที่ล้มเหลว | 1 | ≥ 3 กรณี + ภาพ + พังที่ขั้นไหน เพราะอะไร + ทางแก้ | `results/failures/test_{markers,hough}/` |
 | 6 | สรุปและข้อจำกัด | 0.5 | อะไรได้ / อะไรไม่ได้ / มีอีกเดือนจะทำอะไร | — |
 
 ทุกประโยคควรมี **ตัวเลข ชื่อสาเหตุ หรือชื่อผู้ใช้** อย่างใดอย่างหนึ่ง

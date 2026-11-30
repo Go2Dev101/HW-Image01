@@ -1,7 +1,20 @@
-# Project I — ICE 415 Term Project
+# Project I — อ่านกระดาษคำตอบ (OMR) จากภาพถ่ายมือถือ
 
-> **ชื่อโครงงาน:** _(ใส่หลังจองหัวข้อ)_ · **โจทย์ Problem Bank ข้อ:** __ · **มุมของเรา (1.4):** A / B / C
+> ICE 415 Term Project · Problem Bank **ข้อ 6** · มุมของเรา: **แบบ C เปรียบเทียบสองวิธี** (ขอโบนัส F4)
 > **ทีม:** __ · สมาชิก: __ (รหัส) · __ (รหัส)
+
+**Input:** ภาพถ่ายกระดาษคำตอบ 30 ข้อ (A–E) จากมือถือ ถ่ายเอียงได้ มีเงาได้
+**Output:** คำตอบของแต่ละข้อ (ว่าง / ตัวเลือกเดียว / ฝนหลายช่อง)
+
+## เราเปรียบเทียบอะไร
+
+ทั้งสองวิธีใช้ขั้นอ่านช่องฝนชุดเดียวกัน ต่างกันเฉพาะขั้น **หาตำแหน่งกระดาษ** ซึ่งเป็นขั้นที่ยากที่สุดของงานนี้
+
+| | วิธี M (markers) | วิธี H (Hough) |
+|---|---|---|
+| หาอะไร | สี่เหลี่ยมทึบ 4 มุม | เส้นกรอบรอบตารางคำตอบ |
+| เทคนิค | median blur → Otsu → contour + รูปทรง | median blur → Canny → HoughLinesP → จุดตัดเส้น |
+| ขั้นต่อจากนั้น (ใช้ร่วมกัน) | homography → warp → วัดความเข้มในวงกลมเทียบกับกระดาษรอบช่อง → threshold | ← เหมือนกัน |
 
 ## วิธีรัน
 
@@ -9,37 +22,44 @@
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-python -m src.evaluate --split dev                         # วัดผลบนชุด dev (ใช้ระหว่างปรับ)
-python -m src.sweep --param blur_ksize --values 1 3 5 7 9  # ศึกษาพารามิเตอร์ (dev เท่านั้น)
-python -m src.stages IMG_0001.jpg                          # ภาพแต่ละขั้นสำหรับโพสเตอร์
-python -m src.evaluate --split test                        # ครั้งสุดท้าย -> ตัวเลขที่รายงาน
+python -m src.sheet                          # สร้าง sheet/answer_sheet.png ไว้พิมพ์ (มีให้แล้ว)
+python tools/make_keys.py --sheets 12        # สุ่มว่าแต่ละแผ่นต้องฝนอะไร = เฉลย
+
+python -m src.evaluate --split dev           # เทียบสองวิธีบน dev (ใช้ระหว่างปรับ)
+python -m src.sweep --param fill_thresh --values 0.1 0.2 0.3 0.4 0.5 0.6   # dev เท่านั้น
+python -m src.stages IMG_0001.jpg            # ภาพทุกขั้นของทั้งสองวิธี (โพสเตอร์ช่อง 3)
+python -m src.evaluate --split test          # ครั้งสุดท้าย -> ตัวเลขที่ใส่รายงาน
 ```
 
-ผลลัพธ์อยู่ใน `results/`: `*_metrics.json`, `*_predictions.csv`, `sweep_*.png`,
-`failures/<split>/` (ภาพที่ผิดมากสุด) และ `stages/`
+ผลลัพธ์อยู่ใน `results/`: `<split>_comparison.csv`, `<split>_<method>_metrics.json`,
+`<split>_<method>_predictions.csv`, `sweep_*.png`, `failures/<split>_<method>/`
+
+## ตัวเลขวัดผล
+
+| Metric | ความหมาย | ทำไมใช้ |
+|---|---|---|
+| `question_acc` | สัดส่วนข้อที่อ่านถูกทั้งชุด | ตรงกับสิ่งที่ผู้ใช้สนใจ: คะแนนนักเรียนผิดกี่ข้อ |
+| `bubble_precision` / `recall` / `F1` | ช่องที่ฝน = positive | แยกได้ว่าผิดเพราะเห็นรอยลบเป็นการฝน (P ต่ำ) หรือพลาดรอยฝนจาง (R ต่ำ) |
+| `locate_fail_rate` | สัดส่วนแผ่นที่หาตำแหน่งกระดาษไม่ได้ | ตัวเลขหลักที่ใช้เทียบวิธี M กับ H — แผ่นที่หาไม่เจอนับว่าผิดทุกข้อ |
+| `sheet_perfect_rate` | สัดส่วนแผ่นที่อ่านถูกครบ 30 ข้อ | |
+
+## ชุดข้อมูล (แผน)
+
+- กระดาษ: `sheet/answer_sheet.png` พิมพ์ A4 ขนาดจริง (100%) — **ต้องเป็นแบบนี้เท่านั้น** เพราะโค้ดรู้ตำแหน่งทุกช่องจากแบบ
+- 12 แผ่น × 4 สภาพ (`flat`, `tilt`, `shadow`, `dim`) = **48 ภาพ**
+- เฉลย: สุ่มรูปแบบด้วย `tools/make_keys.py` **ก่อน** ฝน → ฝนตามนั้น → อีกคนตรวจแผ่นจริงซ้ำ
+- แบ่ง **ตามแผ่น**: S01–S08 = dev (32 ภาพ), S09–S12 = test (16 ภาพ) — โค้ดจะเตือนถ้าแผ่นเดียวกันอยู่ทั้งสองชุด
+- `data/ground_truth.csv`: `image,sheet,split,condition,answers` โดย `answers` = `A|C|-|BD|...` (30 ข้อ, `-` = ว่าง)
+- ภาพถ่ายเองทั้งหมด · อุปกรณ์: __ · ถ้าไฟล์ใหญ่ ใส่ลิงก์ที่นี่: __
 
 ## โครงสร้าง
 
 | Path | เนื้อหา |
 |---|---|
-| `src/pipeline.py` | **แกนหลัก** — ขั้นตอน image processing + `Params` (แก้ตรงนี้) |
-| `src/metrics.py` | MAE / RMSE / exact accuracy และ precision / recall / F1 |
-| `src/evaluate.py` | รันบน dev/test, บันทึกตัวเลข, ดึงกรณีที่ผิดมากสุด |
-| `src/sweep.py` | ตาราง + กราฟการศึกษาพารามิเตอร์ |
-| `src/stages.py` | บันทึกภาพหลังทุกขั้น |
-| `data/images/` | ภาพทั้งหมด (≥ 40 ภาพ) |
-| `data/ground_truth.csv` | เฉลย: `image,count,split,condition` (`split` = `dev` หรือ `test`) |
-| `data/annotations/<ภาพ>.csv` | เฉลยระดับวัตถุ `x,y` (ไม่บังคับ — ถ้ามีจะคำนวณ P/R/F1) |
-| `report/` | รายงาน 6 หน้า |
-| `poster/` | โพสเตอร์ `ICE415_P<team>_poster.pdf` |
-
-> `pipeline.py` ตอนนี้เป็นตัวอย่าง (Otsu + connected components) ให้แทนด้วยวิธีของโจทย์ที่เลือก
-> และ `count` อาจเปลี่ยนเป็นค่าอื่นได้ เช่น ค่ามิเตอร์ หรือมูลค่าเหรียญรวม (MAE ยังใช้ได้)
-
-## ชุดข้อมูล
-
-- จำนวนภาพ: __ · อุปกรณ์: __ · สภาพแสง: __
-- วิธีทำ ground truth: __ (เช่น สมาชิกสองคนนับแยกกันแล้วเทียบ)
-- แบ่ง dev / test: __ / __ — **ห้ามปรับพารามิเตอร์โดยดูผล test**
-- ภาพที่ไม่ได้ถ่ายเอง: แหล่งที่มา + สัญญาอนุญาต __
-- ถ้าไฟล์ภาพใหญ่เกินไป ให้ใส่ลิงก์ดาวน์โหลดที่นี่: __
+| `src/sheet.py` | แบบกระดาษ + พิกัดทุกช่อง |
+| `src/pipeline.py` | **แกนหลัก** — วิธี M, วิธี H, warp, อ่านช่อง + `Params` |
+| `src/metrics.py`, `src/evaluate.py` | ตัวเลขวัดผล, เทียบสองวิธี, ดึงกรณีที่พัง |
+| `src/sweep.py`, `src/stages.py` | การศึกษาพารามิเตอร์, ภาพแต่ละขั้น |
+| `tools/make_keys.py` | สุ่มเฉลยก่อนฝน |
+| `tools/synth.py` | ภาพจำลองสำหรับทดสอบโค้ด — **ห้ามใช้เป็นข้อมูลในรายงาน** |
+| `report/` | ข้อเสนอ (สัปดาห์ 8) + โครงรายงาน |

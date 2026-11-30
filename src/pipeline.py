@@ -1,11 +1,12 @@
-"""Image-processing pipeline (แกนหลักของโครงงาน).
+"""Pipeline อ่านกระดาษคำตอบ OMR
 
-แทนที่ตัวอย่างด้านล่างด้วย pipeline ของโจทย์ที่เลือก
-ทุกขั้นควรมีคอมเมนต์หนึ่งบรรทัดว่า "ทำไมเลือกวิธีนี้ ไม่เลือกวิธีอื่น"
-(ใช้ตรงๆ ในรายงานหัวข้อ 3 และโพสเตอร์ช่อง 3)
+    ภาพถ่าย -> [หาตำแหน่งกระดาษ: วิธี M หรือ H] -> homography -> warp เป็นพิกัดมาตรฐาน
+            -> วัดความเข้มในแต่ละวงกลม -> threshold -> คำตอบ
 
-ห้ามใช้โมเดล deep learning สำเร็จรูปเป็นแกนหลัก (Acceptance Criteria ข้อ 4)
-ถ้าจะใช้เป็น baseline ให้เขียนแยกไว้ใน baseline.py
+มุมของเรา (แบบ C / F4): ขั้น "หาตำแหน่งกระดาษ" มีสองวิธี ใช้ขั้นอื่นร่วมกันทั้งหมด
+  * markers : threshold + contour หา 4 สี่เหลี่ยมทึบที่มุม
+  * hough   : Canny + HoughLinesP หาเส้นกรอบตาราง แล้วหาจุดตัด 4 มุม
+ทุกขั้นมีคอมเมนต์ "ทำไมเลือกวิธีนี้" สำหรับรายงานหัวข้อ 3
 """
 from __future__ import annotations
 
@@ -14,13 +15,27 @@ from dataclasses import dataclass, field, asdict
 import cv2
 import numpy as np
 
+from . import sheet
+
+METHODS = ("markers", "hough")
+
 
 @dataclass
 class Params:
-    """พารามิเตอร์ทั้งหมดอยู่ที่เดียว เพื่อให้ sweep.py ปรับและบันทึกได้"""
-    blur_ksize: int = 5          # median blur: ลด noise แต่รักษาขอบ
-    min_area: int = 50           # ตัด component ที่เล็กกว่านี้ (noise)
-    morph_ksize: int = 3         # opening เพื่อแยกวัตถุที่ติดกันเล็กน้อย
+    blur_ksize: int = 5            # median blur ก่อน threshold/Canny: ลบ noise จุดๆ โดยไม่เบลอขอบ
+    # --- วิธี M ---
+    marker_min_area: float = 1e-4  # สัดส่วนพื้นที่ภาพ: ตัดจุดเล็ก (ตัวอักษร)
+    marker_max_area: float = 2e-2  # ตัดวัตถุใหญ่ (ขอบโต๊ะ เงา)
+    marker_min_solidity: float = 0.85
+    # --- วิธี H ---
+    canny_lo: int = 50
+    canny_hi: int = 150
+    hough_min_len: float = 0.25    # ความยาวเส้นขั้นต่ำ เทียบกับด้านสั้นของภาพ
+    hough_max_gap: int = 20
+    max_shape_dev: float = 1.25    # สัดส่วนกว้าง/สูงที่หาได้ ต้องไม่ต่างจากแบบเกินกี่เท่า
+    # --- อ่านช่อง ---
+    inner_r: float = 0.6           # วัดเฉพาะวงในของช่อง (กันเส้นวงกลมที่พิมพ์ไว้)
+    fill_thresh: float = 0.30      # ความเข้มสัมพัทธ์ที่ถือว่า "ฝน"
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -28,42 +43,208 @@ class Params:
 
 @dataclass
 class Result:
-    count: int
-    points: list[tuple[float, float]] = field(default_factory=list)  # จุดศูนย์กลางวัตถุ (x, y)
-    stages: dict[str, np.ndarray] = field(default_factory=dict)       # ภาพแต่ละขั้น สำหรับโพสเตอร์
+    ok: bool                                   # หาตำแหน่งกระดาษได้หรือไม่
+    answers: list[str] = field(default_factory=list)   # ต่อข้อ: "" = ว่าง, "B", "AC" = ฝนหลายช่อง
+    fill: np.ndarray | None = None             # (N_Q, 5) ค่าความเข้มของทุกช่อง
+    corners: np.ndarray | None = None          # 4 จุดที่หาได้ในภาพต้นฉบับ
+    stages: dict[str, np.ndarray] = field(default_factory=dict)
+    error: str = ""
 
 
-def run(img_bgr: np.ndarray, p: Params | None = None, keep_stages: bool = False) -> Result:
-    """ตัวอย่าง pipeline: grey -> median blur -> Otsu -> opening -> connected components"""
+# ---------------------------------------------------------------- utilities
+def _order_corners(pts: np.ndarray) -> np.ndarray:
+    """เลือกจุดมุมสุด 4 จุด เรียงเป็น TL, TR, BR, BL ด้วยผลบวก/ผลต่างของพิกัด"""
+    pts = np.asarray(pts, np.float32)
+    s, d = pts.sum(1), np.diff(pts, axis=1).ravel()
+    return np.float32([pts[np.argmin(s)], pts[np.argmin(d)], pts[np.argmax(s)], pts[np.argmax(d)]])
+
+
+def _intersect(l1, l2):
+    """จุดตัดของเส้นในรูป (vx, vy, x0, y0)"""
+    (vx1, vy1, x1, y1), (vx2, vy2, x2, y2) = l1, l2
+    A = np.array([[vx1, -vx2], [vy1, -vy2]], float)
+    if abs(np.linalg.det(A)) < 1e-6:
+        return None
+    t, _ = np.linalg.solve(A, [x2 - x1, y2 - y1])
+    return x1 + t * vx1, y1 + t * vy1
+
+
+# ---------------------------------------------------------------- วิธี M
+def locate_markers(grey: np.ndarray, p: Params, stages: dict):
+    # Otsu: แสงต่างกันทุกภาพ ให้หาค่า threshold เองจาก histogram
+    _, bw = cv2.threshold(grey, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
+    stages["M1_threshold"] = bw
+    # RETR_LIST ไม่ใช่ EXTERNAL: ถ้าพื้นโต๊ะมืด มันกลายเป็น foreground ล้อมกระดาษ
+    # แล้ว marker จะเป็น contour "ชั้นใน" ที่ EXTERNAL มองไม่เห็น
+    cnts, _ = cv2.findContours(bw, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
+    area_img = grey.shape[0] * grey.shape[1]
+    cands = []
+    for c in cnts:
+        a = cv2.contourArea(c)
+        if not (p.marker_min_area * area_img <= a <= p.marker_max_area * area_img):
+            continue
+        hull_a = cv2.contourArea(cv2.convexHull(c))
+        approx = cv2.approxPolyDP(c, 0.04 * cv2.arcLength(c, True), True)
+        x, y, w, h = cv2.boundingRect(c)
+        # สี่เหลี่ยมทึบ: 4 มุม, ทึบ (solidity สูง), กว้าง≈สูง  — วงกลมที่ฝนจะมีมุมมากกว่า 4
+        if len(approx) == 4 and hull_a and a / hull_a >= p.marker_min_solidity and 0.6 < w / h < 1.6:
+            M = cv2.moments(c)
+            cands.append((M["m10"] / M["m00"], M["m01"] / M["m00"], a))
+    if len(cands) < 4:
+        return None, f"พบ marker {len(cands)} อัน (ต้องการ 4)"
+    # marker อยู่มุมสุดของกระดาษ -> เลือกผู้สมัครที่อยู่มุมสุดในแต่ละทิศ
+    quad = _order_corners(np.float32(cands)[:, :2])
+    if len({tuple(q) for q in quad}) < 4:
+        return None, "marker ซ้ำกัน (ไม่เป็นรูปสี่เหลี่ยม)"
+    return quad, ""
+
+
+# ---------------------------------------------------------------- วิธี H
+def locate_hough(grey: np.ndarray, p: Params, stages: dict):
+    # Canny แทน threshold: ต้องการเฉพาะขอบที่คม ไม่ขึ้นกับระดับแสงทั้งภาพ
+    edges = cv2.Canny(grey, p.canny_lo, p.canny_hi)
+    # dilate 3x3: เส้นที่เอียงเล็กน้อยกลายเป็นขั้นบันไดหลังทำ Canny
+    # ถ้าไม่ขยาย HoughLinesP จะหาเส้นกรอบแนวนอนไม่เจอ (ทดสอบแล้ว)
+    edges = cv2.dilate(edges, np.ones((3, 3), np.uint8))
+    stages["H1_canny"] = edges
+    h, w = grey.shape
+    min_len = p.hough_min_len * min(h, w)
+    segs = cv2.HoughLinesP(edges, 1, np.pi / 360, threshold=80,
+                           minLineLength=min_len, maxLineGap=p.hough_max_gap)
+    if segs is None:
+        return None, "Hough ไม่พบเส้นยาว"
+    segs = np.asarray(segs).reshape(-1, 4).astype(float)   # OpenCV 4: (N,1,4), OpenCV 5: (N,4)
+    vis = cv2.cvtColor(grey, cv2.COLOR_GRAY2BGR)
+    for x1, y1, x2, y2 in segs:
+        cv2.line(vis, (int(x1), int(y1)), (int(x2), int(y2)), (0, 0, 255), 2)
+    stages["H2_hough"] = vis
+
+    # ใช้จุดศูนย์กลางของหมึกเป็น "ด้านใน" ของกรอบ แทนกึ่งกลางภาพ (กระดาษอาจไม่อยู่กลางภาพ)
+    _, bw = cv2.threshold(grey, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
+    M = cv2.moments(bw, binaryImage=True)
+    cx, cy = (M["m10"] / M["m00"], M["m01"] / M["m00"]) if M["m00"] else (w / 2, h / 2)
+
+    horiz = [s for s in segs if abs(s[3] - s[1]) < abs(s[2] - s[0])]
+    vert = [s for s in segs if abs(s[3] - s[1]) >= abs(s[2] - s[0])]
+
+    def at(seg, coord, horizontal):
+        x1, y1, x2, y2 = seg
+        if horizontal:   # y ที่ x = coord
+            return y1 + (y2 - y1) * (coord - x1) / (x2 - x1)
+        return x1 + (x2 - x1) * (coord - y1) / (y2 - y1)
+
+    # เลือกเส้นที่ "ใกล้ด้านในสุด" ของแต่ละด้าน: ขอบกระดาษ/โต๊ะจะอยู่นอกกรอบเสมอ
+    def pick(group, horizontal, before):
+        pos = [(at(s, cx if horizontal else cy, horizontal), s) for s in group]
+        ref = cy if horizontal else cx
+        side = [(v, s) for v, s in pos if (v < ref) == before]
+        if not side:
+            return None
+        v0 = max(side, key=lambda t: t[0])[0] if before else min(side, key=lambda t: t[0])[0]
+        # รวมทุก segment ที่อยู่บนเส้นเดียวกัน แล้ว fitLine ให้เส้นแม่นขึ้น
+        tol = 0.01 * min(h, w)
+        pts = np.float32([[s[0], s[1]] for v, s in side if abs(v - v0) < tol] +
+                         [[s[2], s[3]] for v, s in side if abs(v - v0) < tol])
+        return cv2.fitLine(pts, cv2.DIST_L2, 0, 0.01, 0.01).ravel()
+
+    top, bottom = pick(horiz, True, True), pick(horiz, True, False)
+    left, right = pick(vert, False, True), pick(vert, False, False)
+    if any(l is None for l in (top, bottom, left, right)):
+        return None, "หาเส้นกรอบไม่ครบ 4 ด้าน"
+    corners = [_intersect(top, left), _intersect(top, right),
+               _intersect(bottom, right), _intersect(bottom, left)]
+    if any(c is None for c in corners):
+        return None, "เส้นกรอบขนานกัน"
+    return np.float32(corners), ""
+
+
+def _check_shape(found: np.ndarray, target: np.ndarray, p: Params) -> str:
+    """ตรวจว่าสี่เหลี่ยมที่หาได้มีสัดส่วนกว้าง/สูงใกล้แบบจริง
+    ถ้าไม่ผ่าน ให้รายงานว่า "หาไม่เจอ" ดีกว่าอ่านคำตอบผิดทั้งแผ่นโดยไม่รู้ตัว"""
+    def ratio(q):
+        w = (np.linalg.norm(q[1] - q[0]) + np.linalg.norm(q[2] - q[3])) / 2
+        h = (np.linalg.norm(q[3] - q[0]) + np.linalg.norm(q[2] - q[1])) / 2
+        return w / h if h else 0
+    r = ratio(found) / ratio(target)
+    if not (1 / p.max_shape_dev <= r <= p.max_shape_dev):
+        return f"สัดส่วนสี่เหลี่ยมผิด ({r:.2f}x ของแบบ)"
+    return ""
+
+
+# ---------------------------------------------------------------- อ่านช่อง
+def read_bubbles(warped: np.ndarray, p: Params) -> np.ndarray:
+    """ความเข้มสัมพัทธ์ = 1 - (ค่าเฉลี่ยในวงใน / ความสว่างกระดาษรอบช่อง)
+    เทียบกับกระดาษ "รอบช่องนั้น" แทนค่าคงที่ เพื่อทนเงาและแสงไม่สม่ำเสมอ"""
+    centres = sheet.bubble_centres()
+    r = sheet.BUBBLE_R
+    yy, xx = np.mgrid[-2 * r:2 * r + 1, -2 * r:2 * r + 1]
+    dist = np.hypot(xx, yy)
+    inner = dist <= p.inner_r * r
+    ring = (dist >= 1.3 * r) & (dist <= 1.8 * r)
+    fill = np.zeros(centres.shape[:2], np.float32)
+    for q in range(centres.shape[0]):
+        for c in range(centres.shape[1]):
+            x, y = np.round(centres[q, c]).astype(int)
+            patch = warped[y - 2 * r:y + 2 * r + 1, x - 2 * r:x + 2 * r + 1].astype(np.float32)
+            paper = np.percentile(patch[ring], 75) + 1e-6
+            fill[q, c] = 1 - patch[inner].mean() / paper
+    return fill
+
+
+def decide(fill: np.ndarray, p: Params) -> list[str]:
+    return ["".join(ch for ch, f in zip(sheet.CHOICES, row) if f >= p.fill_thresh) for row in fill]
+
+
+def run(img_bgr: np.ndarray, method: str = "markers", p: Params | None = None,
+        keep_stages: bool = False) -> Result:
     p = p or Params()
     stages: dict[str, np.ndarray] = {}
-
     grey = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2GRAY)
-    # Median แทน Gaussian: ลบ salt-and-pepper ได้ดีกว่าและไม่เบลอขอบมาก
-    blur = cv2.medianBlur(grey, p.blur_ksize | 1)
-    # Otsu: ไม่ต้องตั้ง threshold เองเมื่อแสงเปลี่ยนระหว่างภาพ
-    _, mask = cv2.threshold(blur, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
-    k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (p.morph_ksize, p.morph_ksize))
-    opened = cv2.morphologyEx(mask, cv2.MORPH_OPEN, k)
+    grey = cv2.medianBlur(grey, p.blur_ksize | 1)
+    stages["0_grey_blur"] = grey
 
-    n, _, stats, centroids = cv2.connectedComponentsWithStats(opened)
-    points = [
-        (float(cx), float(cy))
-        for i, (cx, cy) in enumerate(centroids)
-        if i > 0 and stats[i, cv2.CC_STAT_AREA] >= p.min_area
-    ]
+    if method == "markers":
+        corners, err = locate_markers(grey, p, stages)
+        target = sheet.MARKER_CENTRES
+    elif method == "hough":
+        corners, err = locate_hough(grey, p, stages)
+        target = sheet.BORDER_INNER
+    else:
+        raise ValueError(method)
+    if corners is not None:
+        err = _check_shape(corners, target, p)
+        if err:
+            corners = None
+    if corners is None:
+        return Result(ok=False, error=err, stages=stages if keep_stages else {})
 
+    # homography (ไม่ใช่แค่หมุน): ภาพถ่ายจากมือถือมีมุมเอียงแบบ perspective
+    Hm = cv2.getPerspectiveTransform(corners, target)
+    warped = cv2.warpPerspective(grey, Hm, (sheet.W, sheet.H), borderValue=255)
+    stages["2_warped"] = warped
+    fill = read_bubbles(warped, p)
+    res = Result(ok=True, answers=decide(fill, p), fill=fill, corners=corners)
     if keep_stages:
-        stages = {"1_grey": grey, "2_blur": blur, "3_threshold": mask, "4_opening": opened}
-    return Result(count=len(points), points=points, stages=stages)
+        stages["3_result"] = draw_warped(warped, res)
+        res.stages = stages
+    return res
 
 
-def draw(img_bgr: np.ndarray, res: Result, gt_points=None) -> np.ndarray:
-    """วาดผลลัพธ์: เขียว = ระบบตอบ, แดง = เฉลย (ถ้ามี)"""
-    out = img_bgr.copy()
-    for x, y in gt_points or []:
-        cv2.drawMarker(out, (int(x), int(y)), (0, 0, 255), cv2.MARKER_CROSS, 18, 2)
-    for x, y in res.points:
-        cv2.circle(out, (int(x), int(y)), 8, (0, 200, 0), 2)
-    cv2.putText(out, f"pred={res.count}", (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 200, 0), 2)
+def draw_warped(warped: np.ndarray, res: Result, gt: list[str] | None = None) -> np.ndarray:
+    """เขียว = ระบบตอบถูก, แดง = ระบบตอบแต่ผิด, ส้ม = เฉลยฝนแต่ระบบไม่เห็น"""
+    out = cv2.cvtColor(warped, cv2.COLOR_GRAY2BGR)
+    centres = sheet.bubble_centres()
+    for q, ans in enumerate(res.answers):
+        for c, ch in enumerate(sheet.CHOICES):
+            x, y = map(int, centres[q, c])
+            pred, true = ch in ans, (ch in gt[q]) if gt else None
+            if pred and (true is None or true):
+                col = (0, 180, 0)
+            elif pred:
+                col = (0, 0, 255)
+            elif true:
+                col = (0, 140, 255)
+            else:
+                continue
+            cv2.circle(out, (x, y), sheet.BUBBLE_R + 5, col, 3)
     return out
