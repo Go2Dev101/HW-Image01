@@ -17,13 +17,13 @@
     "fill_thresh": 0.3
   },
   "overall": {
-    "n_sheets": 2,
-    "locate_fail_rate": 0.5,
-    "question_acc": 0.48333333333333334,
+    "n_sheets": 3,
+    "locate_fail_rate": 0.6666666666666666,
+    "question_acc": 0.32222222222222224,
     "sheet_perfect_rate": 0.0,
     "bubble_precision": 1.0,
-    "bubble_recall": 0.4827586206896552,
-    "bubble_F1": 0.6511627906976745
+    "bubble_recall": 0.3218390804597701,
+    "bubble_F1": 0.4869565217391304
   },
   "by_condition": {
     "flat": {
@@ -43,6 +43,15 @@
       "bubble_precision": 1.0,
       "bubble_recall": 0.9655172413793104,
       "bubble_F1": 0.9824561403508771
+    },
+    "tilt": {
+      "n_sheets": 1,
+      "locate_fail_rate": 1.0,
+      "question_acc": 0.0,
+      "sheet_perfect_rate": 0.0,
+      "bubble_precision": 0.0,
+      "bubble_recall": 0.0,
+      "bubble_F1": 0.0
     }
   }
 }
