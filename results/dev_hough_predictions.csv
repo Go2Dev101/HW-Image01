@@ -2,3 +2,4 @@ image,condition,ok,error,pred,TP,FP,FN,q_correct,q_total
 S01_flat.jpg,flat,True,,B|B|E|B|-|D|-|-|-|-|-|-|-|-|-|A|A|B|C|E|B|-|-|-|-|-|D|E|A|A,15,0,14,16,30
 S01_rotate.jpg,rotate,True,,B|B|E|B|-|D|A|A|A|A|D|D|D|C|D|A|A|B|C|E|B|C|C|A|B|A|D|E|A|-,28,0,1,29,30
 S01_tilt.jpg,tilt,True,,B|B|E|B|-|D|A|A|A|A|D|D|D|C|D|A|A|B|C|E|B|C|C|-|-|-|D|E|A|A,26,0,3,27,30
+S01_shadow.jpg,shadow,True,,B|B|E|B|-|D|A|A|A|A|D|D|D|-|-|A|A|B|C|E|B|C|C|A|B|A|D|E|A|-,26,0,3,27,30
