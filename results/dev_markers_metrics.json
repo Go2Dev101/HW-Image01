@@ -20,12 +20,12 @@
   },
   "overall": {
     "n_sheets": 4,
-    "locate_fail_rate": 0.0,
-    "question_acc": 0.8166666666666667,
+    "locate_fail_rate": 0.25,
+    "question_acc": 0.575,
     "sheet_perfect_rate": 0.0,
     "bubble_precision": 1.0,
-    "bubble_recall": 0.8103448275862069,
-    "bubble_F1": 0.8952380952380952
+    "bubble_recall": 0.5689655172413793,
+    "bubble_F1": 0.7252747252747253
   },
   "by_condition": {
     "flat": {
@@ -37,15 +37,6 @@
       "bubble_recall": 0.5172413793103449,
       "bubble_F1": 0.6818181818181819
     },
-    "rotate": {
-      "n_sheets": 1,
-      "locate_fail_rate": 0.0,
-      "question_acc": 0.9666666666666667,
-      "sheet_perfect_rate": 0.0,
-      "bubble_precision": 1.0,
-      "bubble_recall": 0.9655172413793104,
-      "bubble_F1": 0.9824561403508771
-    },
     "shadow": {
       "n_sheets": 1,
       "locate_fail_rate": 0.0,
@@ -56,13 +47,13 @@
       "bubble_F1": 0.9259259259259259
     },
     "tilt": {
-      "n_sheets": 1,
-      "locate_fail_rate": 0.0,
-      "question_acc": 0.9,
+      "n_sheets": 2,
+      "locate_fail_rate": 0.5,
+      "question_acc": 0.45,
       "sheet_perfect_rate": 0.0,
       "bubble_precision": 1.0,
-      "bubble_recall": 0.896551724137931,
-      "bubble_F1": 0.9454545454545454
+      "bubble_recall": 0.4482758620689655,
+      "bubble_F1": 0.6190476190476191
     }
   }
 }
