@@ -1,0 +1,2 @@
+image,condition,ok,error,pred,TP,FP,FN,q_correct,q_total
+S01_flat.jpg,flat,True,,B|B|E|B|-|D|-|-|-|-|-|-|-|-|-|A|A|B|C|E|B|-|-|-|-|-|D|E|A|A,15,0,14,16,30
