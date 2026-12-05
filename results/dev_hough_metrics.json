@@ -11,17 +11,19 @@
     "hough_min_len": 0.25,
     "hough_max_gap": 20,
     "max_shape_dev": 1.25,
+    "max_orient_ratio": 0.6,
+    "min_ring_score": 8.0,
     "inner_r": 0.6,
     "fill_thresh": 0.3
   },
   "overall": {
-    "n_sheets": 1,
+    "n_sheets": 2,
     "locate_fail_rate": 0.0,
-    "question_acc": 0.5333333333333333,
+    "question_acc": 0.75,
     "sheet_perfect_rate": 0.0,
     "bubble_precision": 1.0,
-    "bubble_recall": 0.5172413793103449,
-    "bubble_F1": 0.6818181818181819
+    "bubble_recall": 0.7413793103448276,
+    "bubble_F1": 0.8514851485148515
   },
   "by_condition": {
     "flat": {
@@ -32,6 +34,15 @@
       "bubble_precision": 1.0,
       "bubble_recall": 0.5172413793103449,
       "bubble_F1": 0.6818181818181819
+    },
+    "rotate": {
+      "n_sheets": 1,
+      "locate_fail_rate": 0.0,
+      "question_acc": 0.9666666666666667,
+      "sheet_perfect_rate": 0.0,
+      "bubble_precision": 1.0,
+      "bubble_recall": 0.9655172413793104,
+      "bubble_F1": 0.9824561403508771
     }
   }
 }

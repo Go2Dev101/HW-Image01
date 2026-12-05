@@ -33,6 +33,8 @@ class Params:
     hough_min_len: float = 0.25    # ความยาวเส้นขั้นต่ำ เทียบกับด้านสั้นของภาพ
     hough_max_gap: int = 20
     max_shape_dev: float = 1.25    # สัดส่วนกว้าง/สูงที่หาได้ ต้องไม่ต่างจากแบบเกินกี่เท่า
+    max_orient_ratio: float = 0.6  # คะแนนทิศรองต้องต่ำกว่าทิศแรกอย่างน้อยเท่านี้ ไม่งั้นปฏิเสธ
+    min_ring_score: float = 8.0    # คะแนนวงกลมตรงแบบขั้นต่ำ (ระดับเทา 0–255) ไม่ผ่าน = หาทิศไม่ได้
     # --- อ่านช่อง ---
     inner_r: float = 0.6           # วัดเฉพาะวงในของช่อง (กันเส้นวงกลมที่พิมพ์ไว้)
     fill_thresh: float = 0.30      # ความเข้มสัมพัทธ์ที่ถือว่า "ฝน"
@@ -171,6 +173,53 @@ def _check_shape(found: np.ndarray, target: np.ndarray, p: Params) -> str:
     return ""
 
 
+def _ring_score(warped: np.ndarray) -> float:
+    """วงกลมที่พิมพ์ไว้ควรเข้มกว่ากระดาษที่อยู่รอบนอกมันเล็กน้อย — ยิ่งตรงแบบยิ่งสูง
+    ใช้แยกทิศของกระดาษ เพราะ marker และกรอบมีรูปร่างสมมาตร แต่ตารางวงกลมไม่สมมาตร"""
+    centres = sheet.bubble_centres().reshape(-1, 2)
+    ang = np.linspace(0, 2 * np.pi, 16, endpoint=False)
+
+    def sample(radius: float) -> float:
+        xs = np.round(centres[:, :1] + radius * np.cos(ang)).astype(int).clip(0, sheet.W - 1)
+        ys = np.round(centres[:, 1:] + radius * np.sin(ang)).astype(int).clip(0, sheet.H - 1)
+        return float(warped[ys, xs].mean())
+
+    r = sheet.BUBBLE_R
+    ring = min(sample(r + d) for d in (-2, -1, 0, 1, 2))   # เผื่อคลาดเคลื่อน ±2 พิกเซล
+    return sample(1.6 * r) - ring
+
+
+def _orient(grey: np.ndarray, corners: np.ndarray, target: np.ndarray, p: Params):
+    """ลองจัดมุมทั้ง 4 ทิศ (หมุนกระดาษ 0/90/180/270°) แล้วเลือกทิศที่วงกลมตรงแบบที่สุด
+    ภาพถ่ายมือถือแนวนอนเป็นเรื่องปกติ — ถ้าไม่ทำขั้นนี้ ต้องปฏิเสธภาพทิ้ง
+    คืน (corners ที่เรียงใหม่, ภาพ warp, ข้อความ error)"""
+    best = None
+    scores = []
+    shape_err = ""
+    for k in range(4):
+        q = np.roll(corners, -k, axis=0)
+        e = _check_shape(q, target, p)
+        if e:
+            shape_err = e
+            continue
+        # homography (ไม่ใช่แค่หมุน): ภาพถ่ายจากมือถือมีมุมเอียงแบบ perspective
+        Hm = cv2.getPerspectiveTransform(q, target)
+        w = cv2.warpPerspective(grey, Hm, (sheet.W, sheet.H), borderValue=255)
+        s = _ring_score(w)
+        scores.append(s)
+        if best is None or s > best[0]:
+            best = (s, q, w)
+    if best is None:
+        return None, None, shape_err
+    if best[0] < p.min_ring_score:
+        return None, None, f"วงกลมไม่ตรงแบบกระดาษทุกทิศ (คะแนน {best[0]:.1f} < {p.min_ring_score})"
+    second = sorted(scores)[-2] if len(scores) > 1 else -1e9
+    if second > p.max_orient_ratio * best[0]:
+        # ทิศที่สองได้คะแนนใกล้ทิศแรก = ไม่แน่ใจว่ากระดาษกลับหัวหรือไม่ -> ปฏิเสธดีกว่าเดา
+        return None, None, f"ตัดสินทิศกระดาษไม่ได้ (คะแนน {best[0]:.1f} เทียบ {second:.1f})"
+    return best[1], best[2], ""
+
+
 # ---------------------------------------------------------------- อ่านช่อง
 def read_bubbles(warped: np.ndarray, p: Params) -> np.ndarray:
     """ความเข้มสัมพัทธ์ = 1 - (ค่าเฉลี่ยในวงใน / ความสว่างกระดาษรอบช่อง)
@@ -212,15 +261,9 @@ def run(img_bgr: np.ndarray, method: str = "markers", p: Params | None = None,
     else:
         raise ValueError(method)
     if corners is not None:
-        err = _check_shape(corners, target, p)
-        if err:
-            corners = None
+        corners, warped, err = _orient(grey, corners, target, p)
     if corners is None:
         return Result(ok=False, error=err, stages=stages if keep_stages else {})
-
-    # homography (ไม่ใช่แค่หมุน): ภาพถ่ายจากมือถือมีมุมเอียงแบบ perspective
-    Hm = cv2.getPerspectiveTransform(corners, target)
-    warped = cv2.warpPerspective(grey, Hm, (sheet.W, sheet.H), borderValue=255)
     stages["2_warped"] = warped
     fill = read_bubbles(warped, p)
     res = Result(ok=True, answers=decide(fill, p), fill=fill, corners=corners)
