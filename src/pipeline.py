@@ -27,6 +27,8 @@ class Params:
     marker_min_area: float = 1e-4  # สัดส่วนพื้นที่ภาพ: ตัดจุดเล็ก (ตัวอักษร)
     marker_max_area: float = 2e-2  # ตัดวัตถุใหญ่ (ขอบโต๊ะ เงา)
     marker_min_solidity: float = 0.85
+    marker_norm: int = 1           # 1 = แก้แสงพื้นหลังก่อน threshold, 0 = Otsu ทั้งภาพ (ไว้เทียบ ablation)
+    marker_bg_frac: float = 0.08   # หน้าต่างประมาณพื้นหลัง เทียบกับด้านสั้นของภาพ (ต้องใหญ่กว่า marker)
     # --- วิธี H ---
     # 20/60: ค่ากลางของช่วงที่อ่านถูกครบทั้ง 4 ภาพจริงบน dev (ใช้ได้ตั้งแต่ 10/30 ถึง 30/90)
     # ค่าเดิม 50/150 พลาดเส้นกรอบเมื่อภาพมืด (กรอบต่างจากกระดาษแค่ ~13 ระดับเทา)
@@ -74,9 +76,29 @@ def _intersect(l1, l2):
 
 
 # ---------------------------------------------------------------- วิธี M
+def _flatfield(grey: np.ndarray, p: Params) -> np.ndarray:
+    """แก้แสงไม่สม่ำเสมอ: ประมาณความสว่างพื้นหลัง (กระดาษ) แล้วหารออก
+    morphological closing ด้วยหน้าต่าง "ใหญ่กว่า marker" จะลบวัตถุมืดเล็กๆ (marker, ตัวอักษร,
+    วงกลม) ทิ้ง เหลือเฉพาะการไล่ระดับของแสง -> กระดาษในเงาและนอกเงากลับมาสว่างเท่ากัน
+    Otsu ทั้งภาพ (ไม่ทำขั้นนี้) รวมส่วนมืดของภาพเป็นก้อนเดียวและกลืน marker"""
+    scale = 4                                              # ทำที่ 1/4 ขนาด: เร็วกว่ามาก ผลเท่ากัน
+    small = cv2.resize(grey, None, fx=1 / scale, fy=1 / scale, interpolation=cv2.INTER_AREA)
+    k = max(3, int(p.marker_bg_frac * min(small.shape)) | 1)
+    bg = cv2.morphologyEx(small, cv2.MORPH_CLOSE,
+                          cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)))
+    bg = cv2.resize(cv2.GaussianBlur(bg, (0, 0), k / 4), (grey.shape[1], grey.shape[0]),
+                    interpolation=cv2.INTER_LINEAR)
+    return np.clip(grey.astype(np.float32) / (bg.astype(np.float32) + 1e-6) * 200, 0, 255).astype(np.uint8)
+
+
 def locate_markers(grey: np.ndarray, p: Params, stages: dict):
+    if p.marker_norm:
+        grey_t = _flatfield(grey, p)
+        stages["M0_flatfield"] = grey_t
+    else:
+        grey_t = grey
     # Otsu: แสงต่างกันทุกภาพ ให้หาค่า threshold เองจาก histogram
-    _, bw = cv2.threshold(grey, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
+    _, bw = cv2.threshold(grey_t, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
     stages["M1_threshold"] = bw
     # RETR_LIST ไม่ใช่ EXTERNAL: ถ้าพื้นโต๊ะมืด มันกลายเป็น foreground ล้อมกระดาษ
     # แล้ว marker จะเป็น contour "ชั้นใน" ที่ EXTERNAL มองไม่เห็น

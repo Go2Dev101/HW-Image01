@@ -13,8 +13,10 @@
 | | วิธี M (markers) | วิธี H (Hough) |
 |---|---|---|
 | หาอะไร | สี่เหลี่ยมทึบ 4 มุม | เส้นกรอบรอบตารางคำตอบ |
-| เทคนิค | median blur → Otsu → contour + รูปทรง | median blur → Canny → HoughLinesP → จุดตัดเส้น |
+| เทคนิค | median blur → แก้แสงพื้นหลัง (closing แล้วหาร) → Otsu → contour + รูปทรง | median blur → Canny → HoughLinesP → จุดตัดเส้น |
 | ขั้นต่อจากนั้น (ใช้ร่วมกัน) | homography → warp → วัดความเข้มในวงกลมเทียบกับกระดาษรอบช่อง → threshold | ← เหมือนกัน |
+
+> **Ablation ของวิธี M:** `python -m src.sweep --param marker_norm --values 0 1 --method markers` เทียบ Otsu ทั้งภาพ (0) กับแก้แสงก่อน (1)
 
 ## วิธีรัน
 

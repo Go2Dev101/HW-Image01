@@ -6,6 +6,8 @@
     "marker_min_area": 0.0001,
     "marker_max_area": 0.02,
     "marker_min_solidity": 0.85,
+    "marker_norm": 1,
+    "marker_bg_frac": 0.08,
     "canny_lo": 20,
     "canny_hi": 60,
     "hough_min_len": 0.25,
@@ -18,22 +20,22 @@
   },
   "overall": {
     "n_sheets": 4,
-    "locate_fail_rate": 0.75,
-    "question_acc": 0.24166666666666667,
+    "locate_fail_rate": 0.0,
+    "question_acc": 0.8166666666666667,
     "sheet_perfect_rate": 0.0,
     "bubble_precision": 1.0,
-    "bubble_recall": 0.2413793103448276,
-    "bubble_F1": 0.3888888888888889
+    "bubble_recall": 0.8103448275862069,
+    "bubble_F1": 0.8952380952380952
   },
   "by_condition": {
     "flat": {
       "n_sheets": 1,
-      "locate_fail_rate": 1.0,
-      "question_acc": 0.0,
+      "locate_fail_rate": 0.0,
+      "question_acc": 0.5333333333333333,
       "sheet_perfect_rate": 0.0,
-      "bubble_precision": 0.0,
-      "bubble_recall": 0.0,
-      "bubble_F1": 0.0
+      "bubble_precision": 1.0,
+      "bubble_recall": 0.5172413793103449,
+      "bubble_F1": 0.6818181818181819
     },
     "rotate": {
       "n_sheets": 1,
@@ -46,21 +48,21 @@
     },
     "shadow": {
       "n_sheets": 1,
-      "locate_fail_rate": 1.0,
-      "question_acc": 0.0,
+      "locate_fail_rate": 0.0,
+      "question_acc": 0.8666666666666667,
       "sheet_perfect_rate": 0.0,
-      "bubble_precision": 0.0,
-      "bubble_recall": 0.0,
-      "bubble_F1": 0.0
+      "bubble_precision": 1.0,
+      "bubble_recall": 0.8620689655172413,
+      "bubble_F1": 0.9259259259259259
     },
     "tilt": {
       "n_sheets": 1,
-      "locate_fail_rate": 1.0,
-      "question_acc": 0.0,
+      "locate_fail_rate": 0.0,
+      "question_acc": 0.9,
       "sheet_perfect_rate": 0.0,
-      "bubble_precision": 0.0,
-      "bubble_recall": 0.0,
-      "bubble_F1": 0.0
+      "bubble_precision": 1.0,
+      "bubble_recall": 0.896551724137931,
+      "bubble_F1": 0.9454545454545454
     }
   }
 }

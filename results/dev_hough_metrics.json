@@ -6,6 +6,8 @@
     "marker_min_area": 0.0001,
     "marker_max_area": 0.02,
     "marker_min_solidity": 0.85,
+    "marker_norm": 1,
+    "marker_bg_frac": 0.08,
     "canny_lo": 20,
     "canny_hi": 60,
     "hough_min_len": 0.25,
