@@ -26,7 +26,7 @@ BORDER_INNER = np.float32([[BORDER[0] + _t, BORDER[1] + _t], [BORDER[2] - _t, BO
                            [BORDER[2] - _t, BORDER[3] - _t], [BORDER[0] + _t, BORDER[3] - _t]])
 
 BUBBLE_R = 22
-COL_X = (300, 720)                # x ของตัวเลือก A ในแต่ละคอลัมน์
+COL_X = (290, 745)                # x ของตัวเลือก A ในแต่ละคอลัมน์
 CHOICE_DX = 70
 ROW_Y0, ROW_DY = 360, 82
 
