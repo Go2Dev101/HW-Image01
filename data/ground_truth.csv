@@ -18,3 +18,6 @@ S05_shadow.jpg,S05,dev,shadow,E|D|B|D|E|E|E|A|E|C|E|C|B|B|D|A|-|C|-|-|A|C|C|E|E|
 S06_flat.jpg,S06,dev,flat,B|-|BD|B|E|-|A|E|A|D|C|E|D|C|A|BD|D|A|C|A|B|E|-|D|E|D|D|-|C|-
 S06_tilt.jpg,S06,dev,tilt,B|-|BD|B|E|-|A|E|A|D|C|E|D|C|A|BD|D|A|C|A|B|E|-|D|E|D|D|-|C|-
 S06_shadow.jpg,S06,dev,shadow,B|-|BD|B|E|-|A|E|A|D|C|E|D|C|A|BD|D|A|C|A|B|E|-|D|E|D|D|-|C|-
+S07_flat.jpg,S07,dev,flat,D|A|D|-|A|-|C|B|BD|C|B|C|B|A|C|D|-|C|C|D|C|A|E|B|C|E|BC|D|B|B
+S07_tilt.jpg,S07,dev,tilt,D|A|D|-|A|-|C|B|BD|C|B|C|B|A|C|D|-|C|C|D|C|A|E|B|C|E|BC|D|B|B
+S07_shadow.jpg,S07,dev,shadow,D|A|D|-|A|-|C|B|BD|C|B|C|B|A|C|D|-|C|C|D|C|A|E|B|C|E|BC|D|B|B
