@@ -9,3 +9,6 @@ S02_shadow.jpg,S02,dev,shadow,E|D|E|A|A|A|B|AB|A|E|D|-|C|A|D|E|-|E|DE|-|C|B|E|D|
 S03_flat.jpg,S03,dev,flat,C|C|DE|A|B|-|C|CD|B|C|E|A|B|D|B|C|-|B|D|B|C|A|C|E|C|B|E|E|D|E
 S03_tilt.jpg,S03,dev,tilt,C|C|DE|A|B|-|C|CD|B|C|E|A|B|D|B|C|-|B|D|B|C|A|C|E|C|B|E|E|D|E
 S03_shadow.jpg,S03,dev,shadow,C|C|DE|A|B|-|C|CD|B|C|E|A|B|D|B|C|-|B|D|B|C|A|C|E|C|B|E|E|D|E
+S04_flat.jpg,S04,dev,flat,A|A|B|C|B|D|B|C|B|D|A|-|B|C|A|D|D|E|D|AB|E|D|C|B|D|D|A|A|C|C
+S04_tilt.jpg,S04,dev,tilt,A|A|B|C|B|D|B|C|B|D|A|-|B|C|A|D|D|E|D|AB|E|D|C|B|D|D|A|A|C|C
+S04_shadow.jpg,S04,dev,shadow,A|A|B|C|B|D|B|C|B|D|A|-|B|C|A|D|D|E|D|AB|E|D|C|B|D|D|A|A|C|C
