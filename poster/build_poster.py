@@ -21,7 +21,7 @@ TEAM = {
     "team": "__",
     "members": "สุพศิน นาคภู่ (69080702130) · __ (__)",
     "affil": "__",
-    "gt_time": "__",
+    "gt_time": "6",
 }
 
 AMBER, TEAL, RED, PURPLE = "#e8962e", "#2f8f89", "#c8553d", "#6c5b9e"
