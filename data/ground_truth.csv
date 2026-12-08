@@ -27,3 +27,6 @@ S08_shadow.jpg,S08,dev,shadow,D|B|-|A|C|A|A|AE|C|A|A|B|-|-|-|C|E|E|D|A|-|D|D|D|D
 S09_flat.jpg,S09,test,flat,C|B|-|B|C|DE|D|B|B|C|D|B|C|C|B|C|D|B|B|A|D|A|-|-|B|D|C|D|A|A
 S09_tilt.jpg,S09,test,tilt,C|B|-|B|C|DE|D|B|B|C|D|B|C|C|B|C|D|B|B|A|D|A|-|-|B|D|C|D|A|A
 S09_shadow.jpg,S09,test,shadow,C|B|-|B|C|DE|D|B|B|C|D|B|C|C|B|C|D|B|B|A|D|A|-|-|B|D|C|D|A|A
+S10_flat.jpg,S10,test,flat,-|C|B|B|B|A|C|A|-|-|E|C|A|-|C|A|D|C|-|D|A|A|B|B|C|C|A|D|D|A
+S10_tilt.jpg,S10,test,tilt,-|C|B|B|B|A|C|A|-|-|E|C|A|-|C|A|D|C|-|D|A|A|B|B|C|C|A|D|D|A
+S10_shadow.jpg,S10,test,shadow,-|C|B|B|B|A|C|A|-|-|E|C|A|-|C|A|D|C|-|D|A|A|B|B|C|C|A|D|D|A
