@@ -123,8 +123,8 @@ def chart_pipeline():
     arrow(19.5, 15.5, 25.5, 15.5)
     box(26, 1, 30, 29, ["grey +", "median 5×5"])
     arrow(56.3, 15.5, 63.5, 7.5); arrow(56.3, 15.5, 63.5, 23.5)
-    box(64, 1, 87, 13, ['<tspan font-weight="800" fill="#2f8f89">M</tspan> · flat-field → Otsu → markers'], fill="#e8f3f2")
-    box(64, 17, 87, 13, ['<tspan font-weight="800" fill="#2f8f89">H</tspan> · Canny → Hough → frame'], fill="#e8f3f2")
+    box(64, 1, 87, 13, ['<tspan font-weight="800" fill="#2f8f89">M</tspan> · flat-field → Otsu → markers'], fill="#d7eeec")
+    box(64, 17, 87, 13, ['<tspan font-weight="800" fill="#2f8f89">H</tspan> · Canny → Hough → frame'], fill="#d7eeec")
     arrow(151.3, 7.5, 158.5, 15.5); arrow(151.3, 23.5, 158.5, 15.5)
     box(159, 1, 38, 29, ["orientation +", "homography"])
     arrow(197.3, 15.5, 203.5, 15.5)
@@ -230,21 +230,21 @@ h1 { font-size: 42pt; line-height: 1.04; margin: 3mm 0 2mm; font-weight: 800; le
 .ph .th { font-size: 14pt; color: #6b7280; margin-top: 0.8mm }
 .teal .num { background: #2f8f89 } .teal h2 { color: #2f8f89 }
 .purple .num { background: #6c5b9e } .purple h2 { color: #6c5b9e }
-.amber .num { background: #e8962e } .amber h2 { color: #d27f17 }
+.amber .num { background: #e8962e } .amber h2 { color: #e8962e }
 .red .num { background: #c8553d } .red h2 { color: #c8553d }
 p { margin: 0 0 2.6mm }
-.cap { font-size: 13pt; color: #4b5260; line-height: 1.25 }
+.cap { font-size: 13pt; color: #6b7280; line-height: 1.25 }
 .small { font-size: 17pt }
 .muted { color: #6b7280 }
 .redtxt { color: #c8553d; font-weight: 600 }
 
-table { border-collapse: collapse; width: 100%; font-size: 15pt; background: #fff }
-th { background: #232834; color: #fff; text-align: left; font-weight: 600; padding: 1.6mm 2.6mm; font-size: 14pt }
-td { border-bottom: 0.3mm solid #e3e5e9; padding: 1.5mm 2.6mm; vertical-align: top }
+table { border-collapse: collapse; width: 100%; font-size: 17pt; background: #fff }
+th { background: #232834; color: #fff; text-align: left; font-weight: 600; padding: 1.6mm 2.6mm; font-size: 15pt }
+td { border-bottom: 0.3mm solid #d5d8de; padding: 1.5mm 2.6mm; vertical-align: top }
 td.n, th.n { text-align: right; white-space: nowrap }
 
 /* panel 1 */
-.p1 { display: grid; grid-template-columns: 1fr 108mm; gap: 6mm; align-items: center }
+.p1 { display: grid; grid-template-columns: 1fr 124mm; gap: 6mm; align-items: center }
 .io { display: grid; grid-template-columns: 1fr 6mm 1fr; align-items: center; gap: 1.5mm }
 .io img { width: 100%; display: block; border-radius: 1mm; border: 0.3mm solid #d5d8de }
 .arrow { text-align: center; color: #2f8f89; font-size: 22pt; font-weight: 800 }
@@ -253,7 +253,7 @@ td.n, th.n { text-align: right; white-space: nowrap }
 .samples { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5mm; margin-bottom: 4mm }
 .samples figure { margin: 0 }
 .samples img { width: 100%; aspect-ratio: 0.92; object-fit: cover; display: block; border-radius: 1mm }
-.samples figcaption { font-size: 13pt; color: #4b5260; margin-top: 0.6mm }
+.samples figcaption { font-size: 13pt; color: #6b7280; margin-top: 0.6mm }
 
 /* panel 3 */
 .flow { display: grid; grid-template-columns: 1fr 5mm 1fr 4mm 1fr 5mm 1fr 4mm 1fr; grid-template-rows: auto auto;
@@ -275,14 +275,14 @@ td.n, th.n { text-align: right; white-space: nowrap }
 
 /* panel 4 */
 .claims td.tick { font-size: 18pt; text-align: center; width: 14mm }
-.claims tr.on td { background: #ece8f5; font-weight: 700 }
+.claims tr.on td { color: #6c5b9e; font-weight: 700; border-bottom: 0.6mm solid #6c5b9e }
 
 /* panel 5 */
 .results tr.m td { background: #fce8cc; font-weight: 700 }
 .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; margin: 3mm 0 1.5mm }
 .charts .t { font-size: 14pt; font-weight: 700; margin-bottom: 1mm }
 .charts svg { display: block; width: 100%; height: auto; font-family: Inter, sans-serif }
-.key { font-size: 13pt; margin-right: 5mm; color: #4b5260 }
+.key { font-size: 13pt; margin-right: 5mm; color: #6b7280 }
 .key i { display: inline-block; width: 4mm; height: 4mm; border-radius: 0.6mm; margin-right: 1.4mm; vertical-align: -0.4mm }
 
 /* panel 6 */
@@ -295,9 +295,10 @@ td.n, th.n { text-align: right; white-space: nowrap }
 /* panel 8 */
 .p8 { position: absolute; left: 24mm; right: 24mm; top: 544mm; height: 40mm; background: #f3f4f6;
       border: 0.45mm solid #d5d8de; border-radius: 1.5mm; padding: 4mm 7mm; display: grid;
-      grid-template-columns: 80mm 1fr 32mm; gap: 6mm; align-items: center }
+      grid-template-columns: 80mm 1fr 38mm; gap: 6mm; align-items: center }
 .p8 .refs { font-size: 12pt; line-height: 1.35; color: #3a4150 }
-.p8 img { width: 30mm; height: 30mm; display: block; image-rendering: pixelated }
+.p8 img { width: 23mm; height: 23mm; display: block; image-rendering: pixelated; margin: 0 auto }
+.p8 .qrcap { font-size: 13pt; color: #6b7280; text-align: center; margin-top: 0.8mm; white-space: nowrap }
 </style></head>
 <body>
 
@@ -324,10 +325,10 @@ td.n, th.n { text-align: right; white-space: nowrap }
     <div class="ph"><div class="num">1</div><div><h2>Problem &amp; Motivation</h2><div class="th">ปัญหาและเหตุผล</div></div></div>
     <div class="p1">
       <div>
-        <p><b>Input:</b> one phone photo of a 30-question, A–E answer sheet lying on a desk — tilted, shadowed or dim.</p>
-        <p><b>Output:</b> each question's answer: blank, one choice, or several marks (left for the teacher).</p>
-        <p style="margin:0"><b>User:</b> a teacher with no OMR scanner, marking by hand at about a minute per sheet.
-          Locating the sheet is the hard part: get it wrong and all 30 answers are wrong.</p>
+        <p><b>Input:</b> a phone photo of a 30-question answer sheet on a desk: tilted, shadowed or dim.</p>
+        <p><b>Output:</b> each answer: blank, one choice, or several marks.</p>
+        <p><b>User:</b> a teacher with no OMR scanner (≈ 1 min per sheet by hand).</p>
+        <p style="margin:0"><b>Hard part:</b> finding the sheet. Miss it and all 30 answers are wrong.</p>
       </div>
       <div>
         <div class="io"><img src="assets/p1_input.jpg"><div class="arrow">→</div><img src="assets/p1_output.jpg"></div>
@@ -351,12 +352,10 @@ td.n, th.n { text-align: right; white-space: nowrap }
       <tr><td>Images</td><td><b>48</b> = 12 sheets × 4 conditions</td></tr>
       <tr><td>Capture device</td><td>Xiaomi Mi 10T Pro (1800 × 4000 px)</td></tr>
       <tr><td>Lighting conditions</td><td>flat · tilt · shadow · dim (12 each)</td></tr>
-      <tr><td>Ground truth by</td><td>keys randomised before filling</td></tr>
       <tr><td>Dev / test split</td><td><b>32 / 16</b>, by sheet (S01–S08 / S09–S12)</td></tr>
     </table>
-    <p style="margin-top:3mm">Each sheet's answers were drawn by <code>make_keys.py</code> (seed 415) <b>before</b> pencilling:
-      312 single, 35 blank, 13 multi of 360. Every photo was checked by eye: 1 mismatch (S04 Q19 filled D, key said C),
-      so the truth follows the paper. Time: $GT_TIME h.</p>
+    <p style="margin-top:3mm"><b>Ground truth:</b> answers drawn by <code>make_keys.py</code> (seed 415) <b>before</b> pencilling:
+      312 single, 35 blank, 13 multi. Every photo checked by eye: 1 mismatch (S04 Q19), so truth follows the paper. Time: $GT_TIME h.</p>
     <p class="cap" style="margin:0">All 48 photos were taken by the author; no outside images are used.</p>
   </section>
 </div>
@@ -366,6 +365,7 @@ td.n, th.n { text-align: right; white-space: nowrap }
   <section class="panel teal grow">
     <div class="ph"><div class="num">3</div><div><h2>Method</h2><div class="th">วิธีการ</div></div></div>
     <div class="pipe">$CHART_PIPE</div>
+    <p class="cap" style="margin:-1.5mm 0 2.5mm">Pipeline: the methods differ only in the middle lane that finds the 4 corners.</p>
     <div class="flow">
       <div class="step" style="grid-column:1;grid-row:1/3"><div class="lbl"><em>1</em>phone photo</div><img src="assets/p3_input.jpg"></div>
       <div class="arrow" style="grid-column:2;grid-row:1/3">→</div>
@@ -380,19 +380,19 @@ td.n, th.n { text-align: right; white-space: nowrap }
       <div class="arrow s" style="grid-column:8;grid-row:1/3">→</div>
       <div class="step" style="grid-column:9;grid-row:1/3"><div class="lbl"><em>7</em>read</div><img src="assets/p3_result.jpg"></div>
     </div>
-    <p class="cap" style="margin:-1mm 0 3mm">Same photo (S08_shadow) after each stage. Top row = method M, bottom row = method H;
-      both hand 4 corners to the same warp and reader. Amber = what each method found.</p>
+    <p class="cap" style="margin:-1mm 0 3mm">One photo (S08_shadow) through every stage: top row M, bottom row H.
+      Amber = the corners or frame each method found.</p>
     <ol class="why">
       <li><em>1</em><span><b>Grey + median 5×5:</b> removes speckle, keeps frame edges sharp.</span></li>
       <li><em>2</em><span><b>Closing ÷ background:</b> evens out shadows (else 2/32 lose markers).</span></li>
       <li><em>3</em><span><b>Otsu → squares → top 4 by ring score:</b> specks look square (else 8/32 fail).</span></li>
       <li><em>4</em><span><b>Canny 20/60 + dilate 3×3:</b> edges ignore brightness; dilation rejoins lines.</span></li>
-      <li><em>5</em><span><b>Hough on paper, innermost per side:</b> wood grain makes fake lines (else 6–10/32 fail).</span></li>
+      <li><em>5</em><span><b>Hough on paper, innermost per side:</b> grain makes fake lines (else 6–10/32 fail).</span></li>
       <li><em>6</em><span><b>Orientation check → homography:</b> full perspective warp; a failed check rejects.</span></li>
       <li><em>7</em><span><b>fill = 1 − inside ÷ ring ≥ 0.16:</b> each bubble vs its own paper, so shadows cancel.</span></li>
     </ol>
-    <div class="params">All values set on <b>dev only</b>: fill_thresh 0.16 (9-value sweep, panel 5) · marker size ratio ≤ 5
-      (tilted shots reach 3.1×) · ring score ≥ 8 · 2nd-best orientation ≤ 0.6× best.</div>
+    <div class="params">Set on <b>dev only</b>: fill 0.16 (sweep, panel 5) · marker size ratio ≤ 5 (tilt reaches 3.1×)
+      · ring score ≥ 8, runner-up ≤ 0.6×.</div>
   </section>
 
   <section class="panel purple">
@@ -407,8 +407,7 @@ td.n, th.n { text-align: right; white-space: nowrap }
     <p style="margin-top:3mm"><b style="color:#6c5b9e">F4:</b> both methods share every stage except locating the sheet, so any
       difference comes from that stage alone. On the same $N held-out photos, with parameters frozen on dev, markers lost
       $M_LOST sheets and Hough lost $H_LOST ($M_ACC vs $H_ACC of questions).</p>
-    <p style="margin:0">It reversed our proposal's guess: we expected markers to fail in shadow. Flat-field correction made them
-      shadow-proof; Hough failed on desk glare instead.</p>
+    <p style="margin:0">Surprise: we expected markers to fail in shadow, but flat-field fixed that; Hough failed on glare instead.</p>
   </section>
 </div>
 
@@ -476,7 +475,7 @@ td.n, th.n { text-align: right; white-space: nowrap }
     [7] OpenCV 4. <br><b>Image credits:</b> every photo was taken by the author (no outside images). ·
     <b>Code &amp; data:</b> github.com/Go2Dev101/HW-Image01
   </div>
-  <img src="assets/qr.png" alt="QR code to the repository">
+  <div><img src="assets/qr.png" alt="QR code to the repository"><div class="qrcap">scan: code + data</div></div>
 </section>
 </body></html>
 """
