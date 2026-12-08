@@ -30,3 +30,6 @@ S09_shadow.jpg,S09,test,shadow,C|B|-|B|C|DE|D|B|B|C|D|B|C|C|B|C|D|B|B|A|D|A|-|-|
 S10_flat.jpg,S10,test,flat,-|C|B|B|B|A|C|A|-|-|E|C|A|-|C|A|D|C|-|D|A|A|B|B|C|C|A|D|D|A
 S10_tilt.jpg,S10,test,tilt,-|C|B|B|B|A|C|A|-|-|E|C|A|-|C|A|D|C|-|D|A|A|B|B|C|C|A|D|D|A
 S10_shadow.jpg,S10,test,shadow,-|C|B|B|B|A|C|A|-|-|E|C|A|-|C|A|D|C|-|D|A|A|B|B|C|C|A|D|D|A
+S11_flat.jpg,S11,test,flat,D|E|A|-|B|E|B|E|C|A|B|D|A|A|D|A|A|E|C|B|B|E|E|AE|A|B|B|D|B|E
+S11_tilt.jpg,S11,test,tilt,D|E|A|-|B|E|B|E|C|A|B|D|A|A|D|A|A|E|C|B|B|E|E|AE|A|B|B|D|B|E
+S11_shadow.jpg,S11,test,shadow,D|E|A|-|B|E|B|E|C|A|B|D|A|A|D|A|A|E|C|B|B|E|E|AE|A|B|B|D|B|E
