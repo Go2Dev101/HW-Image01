@@ -1,0 +1,3 @@
+method,hough_center,n_sheets,locate_fail_rate,question_acc,sheet_perfect_rate,bubble_precision,bubble_recall,bubble_F1
+hough,0,4,0.5,0.4666666666666667,0.25,1.0,0.46551724137931033,0.6352941176470588
+hough,1,4,0.25,0.7,0.25,1.0,0.6982758620689655,0.8223350253807107

@@ -6,6 +6,10 @@
     "marker_min_area": 0.0001,
     "marker_max_area": 0.02,
     "marker_min_solidity": 0.85,
+    "marker_select": 1,
+    "marker_max_cands": 10,
+    "marker_area_ratio": 3.0,
+    "hough_center": 1,
     "marker_norm": 1,
     "marker_bg_frac": 0.08,
     "canny_lo": 20,
@@ -20,40 +24,49 @@
   },
   "overall": {
     "n_sheets": 4,
-    "locate_fail_rate": 0.0,
-    "question_acc": 0.8,
-    "sheet_perfect_rate": 0.0,
+    "locate_fail_rate": 0.25,
+    "question_acc": 0.7,
+    "sheet_perfect_rate": 0.25,
     "bubble_precision": 1.0,
-    "bubble_recall": 0.7931034482758621,
-    "bubble_F1": 0.8846153846153846
+    "bubble_recall": 0.6982758620689655,
+    "bubble_F1": 0.8223350253807107
   },
   "by_condition": {
+    "dim": {
+      "n_sheets": 1,
+      "locate_fail_rate": 1.0,
+      "question_acc": 0.0,
+      "sheet_perfect_rate": 0.0,
+      "bubble_precision": 0.0,
+      "bubble_recall": 0.0,
+      "bubble_F1": 0.0
+    },
     "flat": {
       "n_sheets": 1,
       "locate_fail_rate": 0.0,
-      "question_acc": 0.5333333333333333,
+      "question_acc": 0.8666666666666667,
       "sheet_perfect_rate": 0.0,
       "bubble_precision": 1.0,
-      "bubble_recall": 0.5172413793103449,
-      "bubble_F1": 0.6818181818181819
+      "bubble_recall": 0.8620689655172413,
+      "bubble_F1": 0.9259259259259259
     },
     "shadow": {
       "n_sheets": 1,
       "locate_fail_rate": 0.0,
-      "question_acc": 0.9,
+      "question_acc": 0.9333333333333333,
       "sheet_perfect_rate": 0.0,
       "bubble_precision": 1.0,
-      "bubble_recall": 0.896551724137931,
-      "bubble_F1": 0.9454545454545454
+      "bubble_recall": 0.9310344827586207,
+      "bubble_F1": 0.9642857142857143
     },
     "tilt": {
-      "n_sheets": 2,
+      "n_sheets": 1,
       "locate_fail_rate": 0.0,
-      "question_acc": 0.8833333333333333,
-      "sheet_perfect_rate": 0.0,
+      "question_acc": 1.0,
+      "sheet_perfect_rate": 1.0,
       "bubble_precision": 1.0,
-      "bubble_recall": 0.8793103448275862,
-      "bubble_F1": 0.9357798165137614
+      "bubble_recall": 1.0,
+      "bubble_F1": 1.0
     }
   }
 }

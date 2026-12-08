@@ -10,6 +10,7 @@
 """
 from __future__ import annotations
 
+import itertools
 from dataclasses import dataclass, field, asdict
 
 import cv2
@@ -27,6 +28,10 @@ class Params:
     marker_min_area: float = 1e-4  # สัดส่วนพื้นที่ภาพ: ตัดจุดเล็ก (ตัวอักษร)
     marker_max_area: float = 2e-2  # ตัดวัตถุใหญ่ (ขอบโต๊ะ เงา)
     marker_min_solidity: float = 0.85
+    marker_select: int = 1         # 1 = เลือกชุด marker 4 อันที่วงกลมตรงแบบที่สุด, 0 = จุดปลายสุด (ไว้เทียบ ablation)
+    marker_max_cands: int = 10     # จำนวนผู้สมัคร marker สูงสุดที่ลองจัดชุด (เรียงตามพื้นที่)
+    marker_area_ratio: float = 3.0 # marker ทั้ง 4 อันต้องมีพื้นที่ต่างกันไม่เกินกี่เท่า
+    hough_center: int = 1          # 1 = ด้านในของกรอบ = ก้อนกระดาษสว่างที่ใหญ่สุด, 0 = จุดศูนย์กลางหมึก (ไว้เทียบ)
     marker_norm: int = 1           # 1 = แก้แสงพื้นหลังก่อน threshold, 0 = Otsu ทั้งภาพ (ไว้เทียบ ablation)
     marker_bg_frac: float = 0.08   # หน้าต่างประมาณพื้นหลัง เทียบกับด้านสั้นของภาพ (ต้องใหญ่กว่า marker)
     # --- วิธี H ---
@@ -118,11 +123,38 @@ def locate_markers(grey: np.ndarray, p: Params, stages: dict):
             cands.append((M["m10"] / M["m00"], M["m01"] / M["m00"], a))
     if len(cands) < 4:
         return None, f"พบ marker {len(cands)} อัน (ต้องการ 4)"
-    # marker อยู่มุมสุดของกระดาษ -> เลือกผู้สมัครที่อยู่มุมสุดในแต่ละทิศ
+    if p.marker_select:
+        return _pick_markers(grey, cands, p)
+    # วิธีเดิม: เลือกผู้สมัครที่อยู่ปลายสุดในแต่ละทิศ (พังเมื่อมีวัตถุสี่เหลี่ยมอื่นไกลกว่า marker จริง)
     quad = _order_corners(np.float32(cands)[:, :2])
     if len({tuple(q) for q in quad}) < 4:
         return None, "marker ซ้ำกัน (ไม่เป็นรูปสี่เหลี่ยม)"
     return quad, ""
+
+
+def _pick_markers(grey: np.ndarray, cands: list, p: Params):
+    """ลองทุกชุด 4 อันจากผู้สมัคร แล้วเลือกชุดที่ "ตรงแบบกระดาษ" ที่สุด
+    กรองก่อนด้วยของถูก: ขนาดใกล้เคียงกัน, เป็นสี่เหลี่ยมนูน, สัดส่วนใกล้แบบ
+    แล้วให้คะแนนด้วยความตรงของวงกลมหลัง warp (ตัวเดียวกับที่ใช้หาทิศ)
+    ลายบนโต๊ะ/กระดาษแผ่นข้างๆ อาจเป็นสี่เหลี่ยมดำเหมือนกัน แต่ไม่ทำให้วงกลมตรงแบบ"""
+    cs = sorted(cands, key=lambda t: -t[2])[:p.marker_max_cands]
+    best = None
+    for combo in itertools.combinations(range(len(cs)), 4):
+        areas = [cs[i][2] for i in combo]
+        if max(areas) > p.marker_area_ratio * min(areas):
+            continue
+        pts = np.float32([cs[i][:2] for i in combo])
+        if len(cv2.convexHull(pts)) < 4:
+            continue
+        quad = _order_corners(pts)
+        if len({tuple(q) for q in quad}) < 4:
+            continue
+        got = _orient_best(grey, quad, sheet.MARKER_CENTRES, p)
+        if got is not None and (best is None or got[0] > best[0]):
+            best = (got[0], quad)
+    if best is None:
+        return None, "ไม่มีชุด marker ที่ตรงแบบกระดาษ"
+    return best[1], ""
 
 
 # ---------------------------------------------------------------- วิธี H
@@ -146,9 +178,19 @@ def locate_hough(grey: np.ndarray, p: Params, stages: dict):
     stages["H2_hough"] = vis
 
     # ใช้จุดศูนย์กลางของหมึกเป็น "ด้านใน" ของกรอบ แทนกึ่งกลางภาพ (กระดาษอาจไม่อยู่กลางภาพ)
-    _, bw = cv2.threshold(grey, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
-    M = cv2.moments(bw, binaryImage=True)
-    cx, cy = (M["m10"] / M["m00"], M["m01"] / M["m00"]) if M["m00"] else (w / 2, h / 2)
+    cx, cy = w / 2, h / 2
+    if p.hough_center:
+        # ด้านในของกรอบ = ศูนย์กลางของก้อนสว่างที่ใหญ่สุด (กระดาษ) — โต๊ะสีเข้มไม่ทำให้เพี้ยน
+        # (จุดศูนย์กลางหมึกเดิมเลื่อนออกนอกกระดาษเมื่อโต๊ะเป็นลายไม้เข้ม -> เลือกเส้นขีดชื่อเป็นกรอบ)
+        _, br = cv2.threshold(grey, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+        n, _, st, cen = cv2.connectedComponentsWithStats(br)
+        if n > 1:
+            cx, cy = cen[1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA]))]
+    else:
+        _, bw = cv2.threshold(grey, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
+        M = cv2.moments(bw, binaryImage=True)
+        if M["m00"]:
+            cx, cy = M["m10"] / M["m00"], M["m01"] / M["m00"]
 
     horiz = [s for s in segs if abs(s[3] - s[1]) < abs(s[2] - s[0])]
     vert = [s for s in segs if abs(s[3] - s[1]) >= abs(s[2] - s[0])]
@@ -213,35 +255,41 @@ def _ring_score(warped: np.ndarray) -> float:
     return sample(1.6 * r) - ring
 
 
-def _orient(grey: np.ndarray, corners: np.ndarray, target: np.ndarray, p: Params):
-    """ลองจัดมุมทั้ง 4 ทิศ (หมุนกระดาษ 0/90/180/270°) แล้วเลือกทิศที่วงกลมตรงแบบที่สุด
-    ภาพถ่ายมือถือแนวนอนเป็นเรื่องปกติ — ถ้าไม่ทำขั้นนี้ ต้องปฏิเสธภาพทิ้ง
-    คืน (corners ที่เรียงใหม่, ภาพ warp, ข้อความ error)"""
+def _orient_best(grey: np.ndarray, corners: np.ndarray, target: np.ndarray, p: Params):
+    """ลองจัดมุมทั้ง 4 ทิศ (หมุนกระดาษ 0/90/180/270°) ที่สัดส่วนผ่าน แล้วให้คะแนนด้วยความตรงของวงกลม
+    คืน (คะแนนดีสุด, มุมที่เรียงใหม่, ภาพ warp, คะแนนทุกทิศ) หรือ None ถ้าไม่มีทิศไหนผ่านสัดส่วน"""
     best = None
     scores = []
-    shape_err = ""
     for k in range(4):
         q = np.roll(corners, -k, axis=0)
-        e = _check_shape(q, target, p)
-        if e:
-            shape_err = e
+        if _check_shape(q, target, p):
             continue
         # homography (ไม่ใช่แค่หมุน): ภาพถ่ายจากมือถือมีมุมเอียงแบบ perspective
         Hm = cv2.getPerspectiveTransform(q, target)
         w = cv2.warpPerspective(grey, Hm, (sheet.W, sheet.H), borderValue=255)
-        s = _ring_score(w)
-        scores.append(s)
-        if best is None or s > best[0]:
-            best = (s, q, w)
+        sc = _ring_score(w)
+        scores.append(sc)
+        if best is None or sc > best[0]:
+            best = (sc, q, w)
     if best is None:
-        return None, None, shape_err
-    if best[0] < p.min_ring_score:
-        return None, None, f"วงกลมไม่ตรงแบบกระดาษทุกทิศ (คะแนน {best[0]:.1f} < {p.min_ring_score})"
+        return None
+    return best[0], best[1], best[2], scores
+
+
+def _orient(grey: np.ndarray, corners: np.ndarray, target: np.ndarray, p: Params):
+    """เลือกทิศกระดาษ (ภาพถ่ายมือถือแนวนอนเป็นเรื่องปกติ) และปฏิเสธเมื่อไม่แน่ใจ
+    คืน (corners ที่เรียงใหม่, ภาพ warp, ข้อความ error)"""
+    got = _orient_best(grey, corners, target, p)
+    if got is None:
+        return None, None, _check_shape(corners, target, p)
+    score, q, w, scores = got
+    if score < p.min_ring_score:
+        return None, None, f"วงกลมไม่ตรงแบบกระดาษทุกทิศ (คะแนน {score:.1f} < {p.min_ring_score})"
     second = sorted(scores)[-2] if len(scores) > 1 else -1e9
-    if second > p.max_orient_ratio * best[0]:
+    if second > p.max_orient_ratio * score:
         # ทิศที่สองได้คะแนนใกล้ทิศแรก = ไม่แน่ใจว่ากระดาษกลับหัวหรือไม่ -> ปฏิเสธดีกว่าเดา
-        return None, None, f"ตัดสินทิศกระดาษไม่ได้ (คะแนน {best[0]:.1f} เทียบ {second:.1f})"
-    return best[1], best[2], ""
+        return None, None, f"ตัดสินทิศกระดาษไม่ได้ (คะแนน {score:.1f} เทียบ {second:.1f})"
+    return q, w, ""
 
 
 # ---------------------------------------------------------------- อ่านช่อง

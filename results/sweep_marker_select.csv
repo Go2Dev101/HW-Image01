@@ -1,0 +1,3 @@
+method,marker_select,n_sheets,locate_fail_rate,question_acc,sheet_perfect_rate,bubble_precision,bubble_recall,bubble_F1
+markers,0,4,0.25,0.7,0.25,1.0,0.6982758620689655,0.8223350253807107
+markers,1,4,0.0,0.95,0.5,1.0,0.9482758620689655,0.9734513274336283
