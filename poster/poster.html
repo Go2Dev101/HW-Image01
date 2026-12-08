@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>ICE415 poster — OMR from phone photos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+@page { size: 841mm 594mm; margin: 0 }
+* { box-sizing: border-box }
+html, body { margin: 0; padding: 0; width: 841mm; height: 594mm; }
+body { font-family: Inter, "Noto Sans Thai", sans-serif; color: #1f2430; font-size: 17pt; line-height: 1.3;
+       background: #fff; position: relative; overflow: hidden; -webkit-print-color-adjust: exact; print-color-adjust: exact }
+b, strong { font-weight: 700 }
+.th { font-family: "Noto Sans Thai", Inter, sans-serif }
+
+/* header */
+.header { position: absolute; left: 0; top: 0; width: 841mm; height: 80mm; background: #161a22; color: #fff;
+          padding: 8mm 24mm 0 24mm; display: flex; justify-content: space-between; }
+.kicker { display: flex; align-items: center; gap: 4mm; color: #e8962e; font-weight: 700; font-size: 15pt; letter-spacing: 0.04em }
+.logo { display: grid; grid-template-columns: repeat(3, 3mm); gap: 0.8mm }
+.logo i { width: 3mm; height: 3mm; background: #3a4150; display: block }
+.logo i.a { background: #e8962e }
+h1 { font-size: 42pt; line-height: 1.04; margin: 3mm 0 2mm; font-weight: 800; letter-spacing: -0.01em }
+.subtitle { font-size: 19pt; color: #c9cdd4; margin: 0; line-height: 1.25 }
+.team { font-size: 15pt; color: #9aa1ae; font-style: italic; margin-top: 1.5mm }
+.callout { align-self: center; margin-top: -6mm; border-left: 1.2mm solid #e8962e; padding: 2mm 0 2mm 7mm; width: 214mm }
+.callout .lab { font-size: 13pt; color: #9aa1ae; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 600 }
+.callout .row { display: flex; align-items: baseline; gap: 4mm; margin-top: 2.2mm; font-size: 17pt; color: #c9cdd4 }
+.callout .big { font-size: 34pt; font-weight: 800; color: #fff; width: 40mm }
+.callout .row.m .big { color: #e8962e }
+
+/* grid */
+.grid { position: absolute; left: 24mm; right: 24mm; top: 88mm; height: 448mm;
+        display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 9mm }
+.col { display: flex; flex-direction: column; gap: 8mm; min-height: 0 }
+.panel { background: #f3f4f6; border: 0.45mm solid #d5d8de; border-radius: 1.5mm; padding: 6mm 7mm 6mm;
+         display: flex; flex-direction: column; min-height: 0 }
+.grow { flex: 1 }
+.ph { display: flex; align-items: center; gap: 4mm; margin-bottom: 4mm }
+.num { width: 12mm; height: 12mm; border-radius: 50%; background: #1f2430; color: #fff; font-weight: 800;
+       font-size: 19pt; display: flex; align-items: center; justify-content: center; flex: none }
+.ph h2 { margin: 0; font-size: 25pt; line-height: 1.05; font-weight: 800 }
+.ph .th { font-size: 14pt; color: #6b7280; margin-top: 0.8mm }
+.teal .num { background: #2f8f89 } .teal h2 { color: #2f8f89 }
+.purple .num { background: #6c5b9e } .purple h2 { color: #6c5b9e }
+.amber .num { background: #e8962e } .amber h2 { color: #d27f17 }
+.red .num { background: #c8553d } .red h2 { color: #c8553d }
+p { margin: 0 0 2.6mm }
+.cap { font-size: 13pt; color: #4b5260; line-height: 1.25 }
+.small { font-size: 17pt }
+.muted { color: #6b7280 }
+.redtxt { color: #c8553d; font-weight: 600 }
+
+table { border-collapse: collapse; width: 100%; font-size: 15pt; background: #fff }
+th { background: #232834; color: #fff; text-align: left; font-weight: 600; padding: 1.6mm 2.6mm; font-size: 14pt }
+td { border-bottom: 0.3mm solid #e3e5e9; padding: 1.5mm 2.6mm; vertical-align: top }
+td.n, th.n { text-align: right; white-space: nowrap }
+
+/* panel 1 */
+.p1 { display: grid; grid-template-columns: 1fr 108mm; gap: 6mm; align-items: center }
+.io { display: grid; grid-template-columns: 1fr 6mm 1fr; align-items: center; gap: 1.5mm }
+.io img { width: 100%; display: block; border-radius: 1mm; border: 0.3mm solid #d5d8de }
+.arrow { text-align: center; color: #2f8f89; font-size: 22pt; font-weight: 800 }
+
+/* panel 2 */
+.samples { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5mm; margin-bottom: 4mm }
+.samples figure { margin: 0 }
+.samples img { width: 100%; aspect-ratio: 0.92; object-fit: cover; display: block; border-radius: 1mm }
+.samples figcaption { font-size: 13pt; color: #4b5260; margin-top: 0.6mm }
+
+/* panel 3 */
+.flow { display: grid; grid-template-columns: 1fr 5mm 1fr 4mm 1fr 5mm 1fr 4mm 1fr; grid-template-rows: auto auto;
+        column-gap: 1.6mm; row-gap: 3mm; align-items: center; margin-bottom: 3.5mm }
+.step { position: relative }
+.step .lbl { font-size: 13pt; font-weight: 700; color: #1f2430; margin-bottom: 0.8mm; white-space: nowrap }
+.step .lbl em { font-style: normal; color: #fff; background: #2f8f89; border-radius: 50%; display: inline-block;
+                width: 5.8mm; height: 5.8mm; line-height: 5.8mm; text-align: center; font-size: 13pt; margin-right: 1mm }
+.step img { width: 100%; display: block; border-radius: 0.8mm; border: 0.3mm solid #d5d8de }
+.span { grid-row: 1 / span 2 }
+.pipe svg { display: block; width: 100%; height: auto; font-family: Inter, sans-serif; margin-bottom: 3mm }
+.arrow.s { font-size: 16pt }
+.lane { font-size: 13pt; font-weight: 800; color: #2f8f89; }
+.why { list-style: none; padding: 0; margin: 0 0 2mm; font-size: 17pt; line-height: 1.25 }
+.why li { display: grid; grid-template-columns: 7.5mm 1fr; margin-bottom: 1.2mm }
+.why li em { font-style: normal; color: #fff; background: #2f8f89; border-radius: 50%; width: 6mm; height: 6mm;
+             line-height: 6mm; text-align: center; font-size: 13pt; font-weight: 700; margin-top: 0.7mm }
+.params { font-size: 17pt; border-top: 0.3mm solid #d5d8de; padding-top: 2mm }
+
+/* panel 4 */
+.claims td.tick { font-size: 18pt; text-align: center; width: 14mm }
+.claims tr.on td { background: #ece8f5; font-weight: 700 }
+
+/* panel 5 */
+.results tr.m td { background: #fce8cc; font-weight: 700 }
+.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; margin: 3mm 0 1.5mm }
+.charts .t { font-size: 14pt; font-weight: 700; margin-bottom: 1mm }
+.charts svg { display: block; width: 100%; height: auto; font-family: Inter, sans-serif }
+.key { font-size: 13pt; margin-right: 5mm; color: #4b5260 }
+.key i { display: inline-block; width: 4mm; height: 4mm; border-radius: 0.6mm; margin-right: 1.4mm; vertical-align: -0.4mm }
+
+/* panel 6 */
+.fails { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3.5mm }
+.fails img { width: 100%; aspect-ratio: 1.2; object-fit: cover; object-position: left top; display: block;
+             border-radius: 1mm; border: 0.3mm solid #d5d8de }
+.fails .stage { font-size: 13pt; font-weight: 800; color: #c8553d; margin: 1.6mm 0 0.6mm; line-height: 1.2 }
+.fails .cap { font-size: 13pt }
+
+/* panel 8 */
+.p8 { position: absolute; left: 24mm; right: 24mm; top: 544mm; height: 40mm; background: #f3f4f6;
+      border: 0.45mm solid #d5d8de; border-radius: 1.5mm; padding: 4mm 7mm; display: grid;
+      grid-template-columns: 80mm 1fr 32mm; gap: 6mm; align-items: center }
+.p8 .refs { font-size: 12pt; line-height: 1.35; color: #3a4150 }
+.p8 img { width: 30mm; height: 30mm; display: block; image-rendering: pixelated }
+</style></head>
+<body>
+
+<header class="header">
+  <div>
+    <div class="kicker"><span class="logo"><i></i><i></i><i></i><i></i><i class="a"></i><i></i><i></i><i></i><i></i></span>
+      ICE 415 · INTRODUCTION TO IMAGE PROCESSING · TERM PROJECT</div>
+    <h1>Reading Phone-Photo Answer Sheets:<br>Corner Markers vs Hough Frame Lines</h1>
+    <p class="subtitle th">อ่านกระดาษคำตอบ (OMR) จากภาพถ่ายมือถือ — เปรียบเทียบการหาตำแหน่งกระดาษสองวิธี</p>
+    <div class="team">Team __ · <span class="th">สุพศิน นาคภู่ (69080702130) · __ (__)</span> · __</div>
+  </div>
+  <div class="callout">
+    <div class="lab">Test set · 16 held-out photos · 480 questions</div>
+    <div class="row m"><span class="big">98.3%</span><span><b style="color:#fff">Corner markers</b> · 0 of 16 sheets lost</span></div>
+    <div class="row"><span class="big">85.8%</span><span><b style="color:#fff">Hough frame lines</b> · 2 of 16 sheets lost</span></div>
+  </div>
+</header>
+
+<main class="grid">
+
+<!-- ======================= column 1 ======================= -->
+<div class="col">
+  <section class="panel">
+    <div class="ph"><div class="num">1</div><div><h2>Problem &amp; Motivation</h2><div class="th">ปัญหาและเหตุผล</div></div></div>
+    <div class="p1">
+      <div>
+        <p><b>Input:</b> one phone photo of a 30-question, A–E answer sheet lying on a desk — tilted, shadowed or dim.</p>
+        <p><b>Output:</b> each question's answer: blank, one choice, or several marks (left for the teacher).</p>
+        <p style="margin:0"><b>User:</b> a teacher with no OMR scanner, marking by hand at about a minute per sheet.
+          Locating the sheet is the hard part: get it wrong and all 30 answers are wrong.</p>
+      </div>
+      <div>
+        <div class="io"><img src="assets/p1_input.jpg"><div class="arrow">→</div><img src="assets/p1_output.jpg"></div>
+        <div class="cap" style="margin-top:1.5mm">S04_tilt: phone photo → sheet straightened, marks read (amber), 30/30 correct</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel grow">
+    <div class="ph"><div class="num">2</div><div><h2>Dataset &amp; Ground Truth</h2><div class="th">ชุดข้อมูลและเฉลยอ้างอิง</div></div></div>
+    <div class="samples">
+      <figure><img src="assets/p2_sample0.jpg"><figcaption>flat · wood desk</figcaption></figure>
+      <figure><img src="assets/p2_sample1.jpg"><figcaption>tilt · strong perspective</figcaption></figure>
+      <figure><img src="assets/p2_sample2.jpg"><figcaption>shadow · hand across sheet</figcaption></figure>
+      <figure><img src="assets/p2_sample3.jpg"><figcaption>dim · terrazzo floor</figcaption></figure>
+      <figure><img src="assets/p2_sample4.jpg"><figcaption>dim · dark, cluttered desk</figcaption></figure>
+      <figure><img src="assets/p2_sample5.jpg"><figcaption>shadow · soft band</figcaption></figure>
+    </div>
+    <table>
+      <tr><th style="width:42%">Property</th><th>Value</th></tr>
+      <tr><td>Images</td><td><b>48</b> = 12 sheets × 4 conditions</td></tr>
+      <tr><td>Capture device</td><td>Xiaomi Mi 10T Pro (1800 × 4000 px)</td></tr>
+      <tr><td>Lighting conditions</td><td>flat · tilt · shadow · dim (12 each)</td></tr>
+      <tr><td>Ground truth by</td><td>keys randomised before filling</td></tr>
+      <tr><td>Dev / test split</td><td><b>32 / 16</b>, by sheet (S01–S08 / S09–S12)</td></tr>
+    </table>
+    <p style="margin-top:3mm">Each sheet's answers were drawn by <code>make_keys.py</code> (seed 415) <b>before</b> pencilling:
+      312 single, 35 blank, 13 multi of 360. Every photo was checked by eye: 1 mismatch (S04 Q19 filled D, key said C),
+      so the truth follows the paper. Time: __ h.</p>
+    <p class="cap" style="margin:0">All 48 photos were taken by the team; no outside images are used.</p>
+  </section>
+</div>
+
+<!-- ======================= column 2 ======================= -->
+<div class="col">
+  <section class="panel teal grow">
+    <div class="ph"><div class="num">3</div><div><h2>Method</h2><div class="th">วิธีการ</div></div></div>
+    <div class="pipe"><svg viewBox="0 0 243 31" width="243mm" height="31mm" font-size="4.6"><defs><marker id="ah" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#2f8f89"/></marker></defs><rect x="0.3" y="1" width="19" height="29" rx="1.2" fill="#fff" stroke="#2f8f89" stroke-width="0.45"/><text x="9.8" y="17.10" text-anchor="middle" fill="#1f2430">photo</text><path d="M19.5,15.5 L25.5,15.5" stroke="#2f8f89" stroke-width="0.5" fill="none" marker-end="url(#ah)"/><rect x="26" y="1" width="30" height="29" rx="1.2" fill="#fff" stroke="#2f8f89" stroke-width="0.45"/><text x="41.0" y="14.40" text-anchor="middle" fill="#1f2430">grey +</text><text x="41.0" y="19.80" text-anchor="middle" fill="#1f2430">median 5×5</text><path d="M56.3,15.5 L63.5,7.5" stroke="#2f8f89" stroke-width="0.5" fill="none" marker-end="url(#ah)"/><path d="M56.3,15.5 L63.5,23.5" stroke="#2f8f89" stroke-width="0.5" fill="none" marker-end="url(#ah)"/><rect x="64" y="1" width="87" height="13" rx="1.2" fill="#e8f3f2" stroke="#2f8f89" stroke-width="0.45"/><text x="107.5" y="9.10" text-anchor="middle" fill="#1f2430"><tspan font-weight="800" fill="#2f8f89">M</tspan> · flat-field → Otsu → markers</text><rect x="64" y="17" width="87" height="13" rx="1.2" fill="#e8f3f2" stroke="#2f8f89" stroke-width="0.45"/><text x="107.5" y="25.10" text-anchor="middle" fill="#1f2430"><tspan font-weight="800" fill="#2f8f89">H</tspan> · Canny → Hough → frame</text><path d="M151.3,7.5 L158.5,15.5" stroke="#2f8f89" stroke-width="0.5" fill="none" marker-end="url(#ah)"/><path d="M151.3,23.5 L158.5,15.5" stroke="#2f8f89" stroke-width="0.5" fill="none" marker-end="url(#ah)"/><rect x="159" y="1" width="38" height="29" rx="1.2" fill="#fff" stroke="#2f8f89" stroke-width="0.45"/><text x="178.0" y="14.40" text-anchor="middle" fill="#1f2430">orientation +</text><text x="178.0" y="19.80" text-anchor="middle" fill="#1f2430">homography</text><path d="M197.3,15.5 L203.5,15.5" stroke="#2f8f89" stroke-width="0.5" fill="none" marker-end="url(#ah)"/><rect x="204" y="1" width="38.7" height="29" rx="1.2" fill="#fce8cc" stroke="#2f8f89" stroke-width="0.45"/><text x="223.35" y="14.40" text-anchor="middle" fill="#1f2430">fill ≥ 0.16</text><text x="223.35" y="19.80" text-anchor="middle" fill="#1f2430">→ answers</text></svg></div>
+    <div class="flow">
+      <div class="step" style="grid-column:1;grid-row:1/3"><div class="lbl"><em>1</em>phone photo</div><img src="assets/p3_input.jpg"></div>
+      <div class="arrow" style="grid-column:2;grid-row:1/3">→</div>
+      <div class="step" style="grid-column:3;grid-row:1"><div class="lbl"><em>2</em>M · flat-field</div><img src="assets/p3_m_flat.jpg"></div>
+      <div class="arrow s" style="grid-column:4;grid-row:1">→</div>
+      <div class="step" style="grid-column:5;grid-row:1"><div class="lbl"><em>3</em>M · 4 markers</div><img src="assets/p3_m_otsu.jpg"></div>
+      <div class="step" style="grid-column:3;grid-row:2"><div class="lbl"><em>4</em>H · Canny</div><img src="assets/p3_h_canny.jpg"></div>
+      <div class="arrow s" style="grid-column:4;grid-row:2">→</div>
+      <div class="step" style="grid-column:5;grid-row:2"><div class="lbl"><em>5</em>H · frame</div><img src="assets/p3_h_hough.jpg"></div>
+      <div class="arrow" style="grid-column:6;grid-row:1/3">→</div>
+      <div class="step" style="grid-column:7;grid-row:1/3"><div class="lbl"><em>6</em>warp</div><img src="assets/p3_warp.jpg"></div>
+      <div class="arrow s" style="grid-column:8;grid-row:1/3">→</div>
+      <div class="step" style="grid-column:9;grid-row:1/3"><div class="lbl"><em>7</em>read</div><img src="assets/p3_result.jpg"></div>
+    </div>
+    <p class="cap" style="margin:-1mm 0 3mm">Same photo (S08_shadow) after each stage. Top row = method M, bottom row = method H;
+      both hand 4 corners to the same warp and reader. Amber = what each method found.</p>
+    <ol class="why">
+      <li><em>1</em><span><b>Grey + median 5×5:</b> removes speckle, keeps frame edges sharp.</span></li>
+      <li><em>2</em><span><b>Closing ÷ background:</b> evens out shadows (else 2/32 lose markers).</span></li>
+      <li><em>3</em><span><b>Otsu → squares → top 4 by ring score:</b> specks look square (else 8/32 fail).</span></li>
+      <li><em>4</em><span><b>Canny 20/60 + dilate 3×3:</b> edges ignore brightness; dilation rejoins lines.</span></li>
+      <li><em>5</em><span><b>Hough on paper, innermost per side:</b> wood grain makes fake lines (else 6–10/32 fail).</span></li>
+      <li><em>6</em><span><b>Orientation check → homography:</b> full perspective warp; a failed check rejects.</span></li>
+      <li><em>7</em><span><b>fill = 1 − inside ÷ ring ≥ 0.16:</b> each bubble vs its own paper, so shadows cancel.</span></li>
+    </ol>
+    <div class="params">All values set on <b>dev only</b>: fill_thresh 0.16 (9-value sweep, panel 5) · marker size ratio ≤ 5
+      (tilted shots reach 3.1×) · ring score ≥ 8 · 2nd-best orientation ≤ 0.6× best.</div>
+  </section>
+
+  <section class="panel purple">
+    <div class="ph"><div class="num">4</div><div><h2>Our Own Twist</h2><div class="th">มุมของเราเอง</div></div></div>
+    <table class="claims">
+      <tr><th>Claim</th><th class="n">Tick</th><th class="n">Bonus</th></tr>
+      <tr><td>F1 unusual but genuinely useful problem</td><td class="tick">☐</td><td class="n">+4</td></tr>
+      <tr><td>F2 a trick that makes the hard part easy</td><td class="tick">☐</td><td class="n">+4</td></tr>
+      <tr><td>F3 a deliberately hard dataset</td><td class="tick">☐</td><td class="n">+3</td></tr>
+      <tr class="on"><td>F4 a rigorous comparison of two methods</td><td class="tick">☑</td><td class="n">+3</td></tr>
+    </table>
+    <p style="margin-top:3mm"><b style="color:#6c5b9e">F4:</b> both methods share every stage except locating the sheet, so any
+      difference comes from that stage alone. On the same 16 held-out photos, with parameters frozen on dev, markers lost
+      0 sheets and Hough lost 2 (0.983 vs 0.858 of questions).</p>
+    <p style="margin:0">It reversed our proposal's guess: we expected markers to fail in shadow. Flat-field correction made them
+      shadow-proof; Hough failed on desk glare instead.</p>
+  </section>
+</div>
+
+<!-- ======================= column 3 ======================= -->
+<div class="col">
+  <section class="panel amber">
+    <div class="ph"><div class="num">5</div><div><h2>Quantitative Results</h2><div class="th">ผลเชิงตัวเลข</div></div></div>
+    <table class="results">
+      <tr><th>Method (test, 16 photos)</th><th class="n">Sheets lost</th><th class="n">Questions ✓</th><th class="n">Perfect sheets</th><th class="n">Bubble P / R</th></tr>
+      <tr><td>H · Hough frame lines</td><td class="n">2 / 16</td><td class="n">0.858</td><td class="n">11/16</td><td class="n">1.000 / 0.858</td></tr>
+      <tr class="m"><td>M · corner markers</td><td class="n">0 / 16</td><td class="n">0.983</td><td class="n">13/16</td><td class="n">1.000 / 0.982</td></tr>
+    </table>
+    <div class="charts">
+      <div><div class="t">Test: questions correct by condition</div><svg viewBox="0 0 118 70" width="118mm" height="70mm" font-size="4.6"><line x1="27.0" x2="27.0" y1="2" y2="67" stroke="#3a4150" stroke-width="0.35"/><text x="0" y="10.6" font-weight="700" fill="#1f2430">flat</text><text x="25.5" y="7.6" text-anchor="end" fill="#6b7280">M</text><rect x="27.0" y="3.0" width="52.00" height="5.8" rx="0.6" fill="#e8962e"/><text x="80.50" y="7.7" fill="#1f2430" font-weight="700">1.000</text><text x="25.5" y="14.4" text-anchor="end" fill="#6b7280">H</text><rect x="27.0" y="9.8" width="39.00" height="5.8" rx="0.6" fill="#9aa1ae"/><text x="67.50" y="14.5" fill="#1f2430" font-weight="400">0.750</text><text x="82.00" y="14.5" fill="#c8553d">1/4 lost</text><text x="0" y="26.799999999999997" font-weight="700" fill="#1f2430">tilt</text><text x="25.5" y="23.799999999999997" text-anchor="end" fill="#6b7280">M</text><rect x="27.0" y="19.2" width="50.70" height="5.8" rx="0.6" fill="#e8962e"/><text x="79.20" y="23.9" fill="#1f2430" font-weight="700">0.975</text><text x="25.5" y="30.6" text-anchor="end" fill="#6b7280">H</text><rect x="27.0" y="26.0" width="50.70" height="5.8" rx="0.6" fill="#9aa1ae"/><text x="79.20" y="30.7" fill="#1f2430" font-weight="400">0.975</text><text x="0" y="43.0" font-weight="700" fill="#1f2430">shadow</text><text x="25.5" y="40.0" text-anchor="end" fill="#6b7280">M</text><rect x="27.0" y="35.4" width="49.83" height="5.8" rx="0.6" fill="#e8962e"/><text x="78.33" y="40.1" fill="#1f2430" font-weight="700">0.958</text><text x="25.5" y="46.8" text-anchor="end" fill="#6b7280">H</text><rect x="27.0" y="42.199999999999996" width="36.83" height="5.8" rx="0.6" fill="#9aa1ae"/><text x="65.33" y="46.9" fill="#1f2430" font-weight="400">0.708</text><text x="79.83" y="46.9" fill="#c8553d">1/4 lost</text><text x="0" y="59.199999999999996" font-weight="700" fill="#1f2430">dim</text><text x="25.5" y="56.199999999999996" text-anchor="end" fill="#6b7280">M</text><rect x="27.0" y="51.599999999999994" width="52.00" height="5.8" rx="0.6" fill="#e8962e"/><text x="80.50" y="56.3" fill="#1f2430" font-weight="700">1.000</text><text x="25.5" y="62.99999999999999" text-anchor="end" fill="#6b7280">H</text><rect x="27.0" y="58.39999999999999" width="52.00" height="5.8" rx="0.6" fill="#9aa1ae"/><text x="80.50" y="63.099999999999994" fill="#1f2430" font-weight="400">1.000</text></svg></div>
+      <div><div class="t">Parameter study: fill_thresh (dev)</div><svg viewBox="0 0 118 70" width="118mm" height="70mm" font-size="4.6"><line x1="14" x2="112" y1="56.00" y2="56.00" stroke="#d5d8de" stroke-width="0.3"/><text x="12" y="57.60" text-anchor="end" fill="#6b7280">0.92</text><line x1="14" x2="112" y1="45.50" y2="45.50" stroke="#d5d8de" stroke-width="0.3"/><text x="12" y="47.10" text-anchor="end" fill="#6b7280">0.94</text><line x1="14" x2="112" y1="35.00" y2="35.00" stroke="#d5d8de" stroke-width="0.3"/><text x="12" y="36.60" text-anchor="end" fill="#6b7280">0.96</text><line x1="14" x2="112" y1="24.50" y2="24.50" stroke="#d5d8de" stroke-width="0.3"/><text x="12" y="26.10" text-anchor="end" fill="#6b7280">0.98</text><line x1="14" x2="112" y1="14.00" y2="14.00" stroke="#d5d8de" stroke-width="0.3"/><text x="12" y="15.60" text-anchor="end" fill="#6b7280">1.00</text><text x="14.00" y="62.5" text-anchor="middle" fill="#6b7280">0.08</text><text x="31.82" y="62.5" text-anchor="middle" fill="#6b7280">0.12</text><text x="49.64" y="62.5" text-anchor="middle" fill="#6b7280">0.16</text><text x="67.45" y="62.5" text-anchor="middle" fill="#6b7280">0.20</text><text x="89.73" y="62.5" text-anchor="middle" fill="#6b7280">0.25</text><text x="112.00" y="62.5" text-anchor="middle" fill="#6b7280">0.30</text><line x1="14" x2="112" y1="56" y2="56" stroke="#3a4150" stroke-width="0.35"/><line x1="49.64" x2="49.64" y1="2" y2="56" stroke="#3a4150" stroke-width="0.35" stroke-dasharray="1.2 1.2"/><text x="51.14" y="5.4" font-weight="700" fill="#1f2430">chosen 0.16</text><text x="51.14" y="10.8" fill="#1f2430">M 0.990 · H 0.988</text><polyline points="14.00,52.28 22.91,37.52 31.82,32.59 40.73,24.39 49.64,20.56 58.55,22.75 67.45,25.48 89.73,29.86 112.00,39.16" fill="none" stroke="#9aa1ae" stroke-width="0.7"/><circle cx="14.00" cy="52.28" r="0.8" fill="#9aa1ae"/><circle cx="22.91" cy="37.52" r="0.8" fill="#9aa1ae"/><circle cx="31.82" cy="32.59" r="0.8" fill="#9aa1ae"/><circle cx="40.73" cy="24.39" r="0.8" fill="#9aa1ae"/><circle cx="49.64" cy="20.56" r="0.8" fill="#9aa1ae"/><circle cx="58.55" cy="22.75" r="0.8" fill="#9aa1ae"/><circle cx="67.45" cy="25.48" r="0.8" fill="#9aa1ae"/><circle cx="89.73" cy="29.86" r="0.8" fill="#9aa1ae"/><circle cx="112.00" cy="39.16" r="0.8" fill="#9aa1ae"/><polyline points="14.00,51.73 22.91,38.61 31.82,33.14 40.73,23.84 49.64,19.47 58.55,22.75 67.45,26.03 89.73,29.31 112.00,39.16" fill="none" stroke="#e8962e" stroke-width="0.9"/><circle cx="14.00" cy="51.73" r="1.0" fill="#e8962e"/><circle cx="22.91" cy="38.61" r="1.0" fill="#e8962e"/><circle cx="31.82" cy="33.14" r="1.0" fill="#e8962e"/><circle cx="40.73" cy="23.84" r="1.0" fill="#e8962e"/><circle cx="49.64" cy="19.47" r="1.0" fill="#e8962e"/><circle cx="58.55" cy="22.75" r="1.0" fill="#e8962e"/><circle cx="67.45" cy="26.03" r="1.0" fill="#e8962e"/><circle cx="89.73" cy="29.31" r="1.0" fill="#e8962e"/><circle cx="112.00" cy="39.16" r="1.0" fill="#e8962e"/><text x="1" y="69" fill="#6b7280">← blanks look filled</text><text x="51.64" y="69" fill="#6b7280">faint marks missed →</text></svg></div>
+    </div>
+    <div style="margin-bottom:2.5mm"><span class="key"><i style="background:#e8962e"></i>M · corner markers</span><span class="key"><i style="background:#9aa1ae"></i>H · Hough frame lines</span></div>
+    <p><b>Metric:</b> question accuracy over all 480 test questions — a student's score depends on it; a lost sheet
+      counts as 30 wrong. Precision 1.000: no blank was read as a mark.</p>
+    <p class="redtxt" style="margin:0">Test set S09–S12, run once at commit af378cb; every choice was made on dev.</p>
+  </section>
+
+  <section class="panel red grow">
+    <div class="ph"><div class="num">6</div><div><h2>Failure Cases</h2><div class="th">กรณีที่พัง</div></div></div>
+    <div class="fails">
+      <div><img src="assets/p6_glare.jpg">
+        <div class="stage">S11_flat · H · stage 5 locate</div>
+        <div class="cap">Glare joins the paper; wood-grain lines (teal) beat the real frame. Quad (red) 0.33× too
+          narrow → rejected (also S10_shadow).</div></div>
+      <div><img src="assets/p6_lightfill.jpg">
+        <div class="stage">S12_shadow · M + H · stage 7 read</div>
+        <div class="cap">Silvery pencil reflects like paper: fill −0.01–0.13 &lt; 0.16 → Q12–14 blank (also
+          S11_shadow). Dev blanks reach 0.15.</div></div>
+      <div><img src="assets/p6_context.jpg">
+        <div class="stage">S09_tilt · M + H · stage 7 decide</div>
+        <div class="cap">Marks 0.13–0.14, others ≤ 0.02: one sheet-wide threshold ignores the row; comparing
+          within the question would catch them.</div></div>
+    </div>
+    <p class="cap" style="margin:1.5mm 0 1mm">Numbers = fill value · red = wrong output · amber = read correctly.</p>
+    <div class="charts" style="margin:0 0 1mm"><div class="t" style="grid-column:1/3">Where the 480-question test errors come from
+      <span class="key" style="margin-left:4mm"><i style="background:#c8553d"></i>sheet lost</span><span class="key"><i style="background:#3a4150"></i>mark missed</span></div></div>
+    <div class="pipe"><svg viewBox="0 0 243 19" width="243mm" height="19mm" font-size="4.6"><text x="0" y="6" font-weight="700" fill="#1f2430">M</text><rect x="8.00" y="1" width="11.20" height="6.5" fill="#3a4150"/><text x="21.20" y="6" fill="#1f2430">8 wrong = 8 missed marks</text><text x="0" y="15" font-weight="700" fill="#1f2430">H</text><rect x="8.0" y="10" width="84.00" height="6.5" fill="#c8553d"/><rect x="92.00" y="10" width="11.20" height="6.5" fill="#3a4150"/><text x="105.20" y="15" fill="#1f2430">68 wrong = 60 from 2 lost sheets + 8 missed marks</text></svg></div>
+  </section>
+
+  <section class="panel">
+    <div class="ph"><div class="num">7</div><div><h2>Conclusion &amp; Limits</h2><div class="th">สรุปและข้อจำกัด</div></div></div>
+    <p><b>Works:</b> corner markers located all 16 test sheets and read 98.3% of questions, never marking a blank.
+      <b>Does not:</b> faint, silvery pencil (all 8 errors), and Hough lines on glossy wood desks (2/16 lost).
+      One writer, one pencil, one phone; 16 test photos.</p>
+    <p style="margin:0"><b>With one more month, we would</b> decide each question against its own row, measure Hough
+      lines only where they lie, and test more writers, pencils and phones.</p>
+  </section>
+</div>
+</main>
+
+<section class="p8">
+  <div class="ph" style="margin:0"><div class="num">8</div><div><h2 style="font-size:24pt">References &amp; Image Credits</h2><div class="th">เอกสารอ้างอิงและเครดิตภาพ</div></div></div>
+  <div class="refs">
+    [1] N. Otsu, “A threshold selection method from gray-level histograms,” IEEE Trans. SMC, 1979. ·
+    [2] J. Canny, “A computational approach to edge detection,” IEEE TPAMI, 1986. ·
+    [3] R. Duda &amp; P. Hart, “Use of the Hough transformation to detect lines and curves,” CACM, 1972. ·
+    [4] J. Matas et al., “Progressive probabilistic Hough transform,” CVIU, 2000. ·
+    [5] S. Suzuki &amp; K. Abe, “Border following,” CVGIP, 1985. ·
+    [6] R. Hartley &amp; A. Zisserman, Multiple View Geometry, 2004. ·
+    [7] OpenCV 4. <br><b>Image credits:</b> every photo was taken by the team (no outside images). ·
+    <b>Code &amp; data:</b> github.com/Go2Dev101/HW-Image01
+  </div>
+  <img src="assets/qr.png" alt="QR code to the repository">
+</section>
+</body></html>
