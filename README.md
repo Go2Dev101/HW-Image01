@@ -116,4 +116,5 @@ python -m src.evaluate --split test          # ครั้งสุดท้า
 | `src/sweep.py`, `src/stages.py` | การศึกษาพารามิเตอร์, ภาพแต่ละขั้น |
 | `tools/make_keys.py` | สุ่มเฉลยก่อนฝน |
 | `tools/synth.py` | ภาพจำลองสำหรับทดสอบโค้ด — **ห้ามใช้เป็นข้อมูลในรายงาน** |
-| `report/` | ข้อเสนอ (สัปดาห์ 8) + โครงรายงาน |
+| `report/` | ข้อเสนอ (สัปดาห์ 8), โครงรายงาน, **รายงานฉบับส่ง** `ICE415_P69080702130_report.pdf` (6 หน้า A4) |
+| `poster/` | โปสเตอร์ A1 `ICE415_P69080702130_poster.pdf` + สคริปต์สร้าง (`make_figures.py` → `build_poster.py` → `render.js`) |
