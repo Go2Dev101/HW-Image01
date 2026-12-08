@@ -8,7 +8,8 @@
     "marker_min_solidity": 0.85,
     "marker_select": 1,
     "marker_max_cands": 10,
-    "marker_area_ratio": 3.0,
+    "marker_area_ratio": 5.0,
+    "hough_paper_mask": 1,
     "hough_center": 1,
     "marker_norm": 1,
     "marker_bg_frac": 0.08,
@@ -20,20 +21,20 @@
     "max_orient_ratio": 0.6,
     "min_ring_score": 8.0,
     "inner_r": 0.6,
-    "fill_thresh": 0.3
+    "fill_thresh": 0.16
   },
   "overall": {
-    "n_sheets": 4,
+    "n_sheets": 32,
     "locate_fail_rate": 0.0,
-    "question_acc": 0.95,
-    "sheet_perfect_rate": 0.5,
+    "question_acc": 0.9895833333333334,
+    "sheet_perfect_rate": 0.8125,
     "bubble_precision": 1.0,
-    "bubble_recall": 0.9482758620689655,
-    "bubble_F1": 0.9734513274336283
+    "bubble_recall": 0.9889867841409692,
+    "bubble_F1": 0.9944629014396457
   },
   "by_condition": {
     "dim": {
-      "n_sheets": 1,
+      "n_sheets": 8,
       "locate_fail_rate": 0.0,
       "question_acc": 1.0,
       "sheet_perfect_rate": 1.0,
@@ -42,25 +43,25 @@
       "bubble_F1": 1.0
     },
     "flat": {
-      "n_sheets": 1,
+      "n_sheets": 8,
       "locate_fail_rate": 0.0,
-      "question_acc": 0.8666666666666667,
-      "sheet_perfect_rate": 0.0,
+      "question_acc": 0.9875,
+      "sheet_perfect_rate": 0.875,
       "bubble_precision": 1.0,
-      "bubble_recall": 0.8620689655172413,
-      "bubble_F1": 0.9259259259259259
+      "bubble_recall": 0.986784140969163,
+      "bubble_F1": 0.9933481152993348
     },
     "shadow": {
-      "n_sheets": 1,
+      "n_sheets": 8,
       "locate_fail_rate": 0.0,
-      "question_acc": 0.9333333333333333,
-      "sheet_perfect_rate": 0.0,
+      "question_acc": 0.9708333333333333,
+      "sheet_perfect_rate": 0.375,
       "bubble_precision": 1.0,
-      "bubble_recall": 0.9310344827586207,
-      "bubble_F1": 0.9642857142857143
+      "bubble_recall": 0.9691629955947136,
+      "bubble_F1": 0.9843400447427293
     },
     "tilt": {
-      "n_sheets": 1,
+      "n_sheets": 8,
       "locate_fail_rate": 0.0,
       "question_acc": 1.0,
       "sheet_perfect_rate": 1.0,

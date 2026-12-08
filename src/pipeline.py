@@ -30,7 +30,8 @@ class Params:
     marker_min_solidity: float = 0.85
     marker_select: int = 1         # 1 = เลือกชุด marker 4 อันที่วงกลมตรงแบบที่สุด, 0 = จุดปลายสุด (ไว้เทียบ ablation)
     marker_max_cands: int = 10     # จำนวนผู้สมัคร marker สูงสุดที่ลองจัดชุด (เรียงตามพื้นที่)
-    marker_area_ratio: float = 3.0 # marker ทั้ง 4 อันต้องมีพื้นที่ต่างกันไม่เกินกี่เท่า
+    marker_area_ratio: float = 5.0 # marker ทั้ง 4 อันต้องมีพื้นที่ต่างกันไม่เกินกี่เท่า (dev: ภาพ tilt มุมต่ำ marker ใกล้/ไกลต่างกัน 3.1 เท่า)
+    hough_paper_mask: int = 1      # 1 = ใช้เฉพาะเส้นที่อยู่บนกระดาษ (convex hull ของก้อนสว่างใหญ่สุด), 0 = ทุกเส้นในภาพ
     hough_center: int = 1          # 1 = ด้านในของกรอบ = ก้อนกระดาษสว่างที่ใหญ่สุด, 0 = จุดศูนย์กลางหมึก (ไว้เทียบ)
     marker_norm: int = 1           # 1 = แก้แสงพื้นหลังก่อน threshold, 0 = Otsu ทั้งภาพ (ไว้เทียบ ablation)
     marker_bg_frac: float = 0.08   # หน้าต่างประมาณพื้นหลัง เทียบกับด้านสั้นของภาพ (ต้องใหญ่กว่า marker)
@@ -46,7 +47,7 @@ class Params:
     min_ring_score: float = 8.0    # คะแนนวงกลมตรงแบบขั้นต่ำ (ระดับเทา 0–255) ไม่ผ่าน = หาทิศไม่ได้
     # --- อ่านช่อง ---
     inner_r: float = 0.6           # วัดเฉพาะวงในของช่อง (กันเส้นวงกลมที่พิมพ์ไว้)
-    fill_thresh: float = 0.30      # ความเข้มสัมพัทธ์ที่ถือว่า "ฝน"
+    fill_thresh: float = 0.16     # เลือกจาก dev sweep (0.08–0.30): สูงสุดที่ 0.16, ช่วงดี 0.15–0.19; ช่องว่างใน dev สูงสุด 0.150
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -179,14 +180,28 @@ def locate_hough(grey: np.ndarray, p: Params, stages: dict):
 
     # ใช้จุดศูนย์กลางของหมึกเป็น "ด้านใน" ของกรอบ แทนกึ่งกลางภาพ (กระดาษอาจไม่อยู่กลางภาพ)
     cx, cy = w / 2, h / 2
-    if p.hough_center:
-        # ด้านในของกรอบ = ศูนย์กลางของก้อนสว่างที่ใหญ่สุด (กระดาษ) — โต๊ะสีเข้มไม่ทำให้เพี้ยน
+    # กระดาษ = ก้อนสว่างหลัง Otsu ที่ "เส้นขอบนอก" ล้อมพื้นที่มากที่สุด
+    # (ใช้พื้นที่ภายในเส้นขอบนอก ไม่ใช่จำนวนพิกเซล: เส้นกรอบปิดทำให้ด้านในตารางเป็นก้อนแยก
+    #  ซึ่งบางภาพมีพิกเซลมากกว่าขอบกระดาษ -> ถ้าเลือกก้อนนั้น เส้นกรอบจะอยู่บนขอบ hull พอดี)
+    _, br = cv2.threshold(grey, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    outer, _ = cv2.findContours(br, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    hull = cv2.convexHull(max(outer, key=cv2.contourArea)) if outer else None
+    if p.hough_paper_mask and hull is not None:
+        # ลายไม้/พื้นผิวที่มีลายถี่ทำให้ Hough เจอ "เส้น" มั่วๆ นอกกระดาษ (พบใน dev ภาพ tilt)
+        # กรอบตารางอยู่บนกระดาษเสมอ -> ทิ้งเส้นที่จุดกึ่งกลางอยู่นอก convex hull ของกระดาษ
+        # (ใช้จุดกึ่งกลาง ไม่ใช่ปลายทั้งสอง: มุมกระดาษที่มืดในภาพแสงน้อยหลุดจากก้อนสว่าง
+        #  ทำให้ปลายเส้นกรอบตกนอก hull ทั้งที่เป็นเส้นกรอบจริง — พบใน dev S07_dim)
+        inside = lambda x, y: cv2.pointPolygonTest(hull, (float(x), float(y)), False) >= 0
+        segs = np.float32([s for s in segs if inside((s[0] + s[2]) / 2, (s[1] + s[3]) / 2)])
+        if len(segs) == 0:
+            return None, "ไม่มีเส้นยาวบนกระดาษ"
+    if p.hough_center and hull is not None:
+        # ด้านในของกรอบ = จุดศูนย์กลางของกระดาษ — โต๊ะสีเข้มไม่ทำให้เพี้ยน
         # (จุดศูนย์กลางหมึกเดิมเลื่อนออกนอกกระดาษเมื่อโต๊ะเป็นลายไม้เข้ม -> เลือกเส้นขีดชื่อเป็นกรอบ)
-        _, br = cv2.threshold(grey, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
-        n, _, st, cen = cv2.connectedComponentsWithStats(br)
-        if n > 1:
-            cx, cy = cen[1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA]))]
-    else:
+        M = cv2.moments(hull)
+        if M["m00"]:
+            cx, cy = M["m10"] / M["m00"], M["m01"] / M["m00"]
+    elif not p.hough_center:
         _, bw = cv2.threshold(grey, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
         M = cv2.moments(bw, binaryImage=True)
         if M["m00"]:
