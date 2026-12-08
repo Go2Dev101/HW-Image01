@@ -15,3 +15,6 @@ S04_shadow.jpg,S04,dev,shadow,A|A|B|C|B|D|B|C|B|D|A|-|B|C|A|D|D|E|D|AB|E|D|C|B|D
 S05_flat.jpg,S05,dev,flat,E|D|B|D|E|E|E|A|E|C|E|C|B|B|D|A|-|C|-|-|A|C|C|E|E|B|D|B|D|B
 S05_tilt.jpg,S05,dev,tilt,E|D|B|D|E|E|E|A|E|C|E|C|B|B|D|A|-|C|-|-|A|C|C|E|E|B|D|B|D|B
 S05_shadow.jpg,S05,dev,shadow,E|D|B|D|E|E|E|A|E|C|E|C|B|B|D|A|-|C|-|-|A|C|C|E|E|B|D|B|D|B
+S06_flat.jpg,S06,dev,flat,B|-|BD|B|E|-|A|E|A|D|C|E|D|C|A|BD|D|A|C|A|B|E|-|D|E|D|D|-|C|-
+S06_tilt.jpg,S06,dev,tilt,B|-|BD|B|E|-|A|E|A|D|C|E|D|C|A|BD|D|A|C|A|B|E|-|D|E|D|D|-|C|-
+S06_shadow.jpg,S06,dev,shadow,B|-|BD|B|E|-|A|E|A|D|C|E|D|C|A|BD|D|A|C|A|B|E|-|D|E|D|D|-|C|-
