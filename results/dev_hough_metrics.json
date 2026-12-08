@@ -24,22 +24,22 @@
   },
   "overall": {
     "n_sheets": 4,
-    "locate_fail_rate": 0.25,
-    "question_acc": 0.7,
-    "sheet_perfect_rate": 0.25,
+    "locate_fail_rate": 0.0,
+    "question_acc": 0.95,
+    "sheet_perfect_rate": 0.5,
     "bubble_precision": 1.0,
-    "bubble_recall": 0.6982758620689655,
-    "bubble_F1": 0.8223350253807107
+    "bubble_recall": 0.9482758620689655,
+    "bubble_F1": 0.9734513274336283
   },
   "by_condition": {
     "dim": {
       "n_sheets": 1,
-      "locate_fail_rate": 1.0,
-      "question_acc": 0.0,
-      "sheet_perfect_rate": 0.0,
-      "bubble_precision": 0.0,
-      "bubble_recall": 0.0,
-      "bubble_F1": 0.0
+      "locate_fail_rate": 0.0,
+      "question_acc": 1.0,
+      "sheet_perfect_rate": 1.0,
+      "bubble_precision": 1.0,
+      "bubble_recall": 1.0,
+      "bubble_F1": 1.0
     },
     "flat": {
       "n_sheets": 1,
