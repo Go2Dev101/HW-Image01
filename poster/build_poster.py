@@ -18,7 +18,7 @@ RES = ROOT / "results"
 OUT = ROOT / "poster" / "poster.html"
 
 TEAM = {
-    "team": "__",
+    "team": "",   # ไม่มีเลขทีม (ทำคนเดียว): ไม่แสดงในหัวโปสเตอร์
     "members": "นายสุพศิน นาคภู่ (69080702130)",
     "affil": "ภาควิชาครุศาสตร์ไฟฟ้า · KMUTT",
     "gt_time": "6",
@@ -170,7 +170,7 @@ def build():
     nq = n * 30
     mo, ho = M["overall"], H["overall"]
     v = dict(
-        TEAM=TEAM["team"], MEMBERS=TEAM["members"], AFFIL=TEAM["affil"], GT_TIME=TEAM["gt_time"],
+        TEAM_PREFIX=f'Team {TEAM["team"]} · ' if TEAM["team"] else "", MEMBERS=TEAM["members"], AFFIL=TEAM["affil"], GT_TIME=TEAM["gt_time"],
         N=n, NQ=nq,
         M_LOST=round(mo["locate_fail_rate"] * n), H_LOST=round(ho["locate_fail_rate"] * n),
         M_ACC=f'{mo["question_acc"]:.3f}', H_ACC=f'{ho["question_acc"]:.3f}',
@@ -308,7 +308,7 @@ td.n, th.n { text-align: right; white-space: nowrap }
       ICE 415 · INTRODUCTION TO IMAGE PROCESSING · TERM PROJECT</div>
     <h1>Reading Phone-Photo Answer Sheets:<br>Corner Markers vs Hough Frame Lines</h1>
     <p class="subtitle th">อ่านกระดาษคำตอบ (OMR) จากภาพถ่ายมือถือ — เปรียบเทียบการหาตำแหน่งกระดาษสองวิธี</p>
-    <div class="team">Team $TEAM · <span class="th">$MEMBERS · $AFFIL</span></div>
+    <div class="team">$TEAM_PREFIX<span class="th">$MEMBERS · $AFFIL</span></div>
   </div>
   <div class="callout">
     <div class="lab">Test set · $N held-out photos · $NQ questions</div>

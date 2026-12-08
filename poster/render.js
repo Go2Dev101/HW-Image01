@@ -1,10 +1,10 @@
 // poster/poster.html -> PDF (A1 landscape, 1 หน้า) + PNG ไว้ดูตัวอย่าง
-//   node poster/render.js [team]
+//   node poster/render.js [team]   (ไม่ใส่ = ใช้รหัสนักศึกษา เพราะไม่มีเลขทีม)
 const path = require('path');
 const { chromium } = require('playwright');
 
 (async () => {
-  const team = process.argv[2] || '__';
+  const team = process.argv[2] || '69080702130';
   const dir = __dirname;
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 3179, height: 2245 } }); // 841x594 mm @ 96 dpi
